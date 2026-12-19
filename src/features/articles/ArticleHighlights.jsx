@@ -20,7 +20,7 @@ function GuideSvgShell({ children }) {
 function GuideGraphic({ index, slug }) {
   const key = (slug || '').toLowerCase();
 
-  if (key.includes('gst')) {
+  if (key.includes('gst') || key.includes('gold') || key.includes('jewellery')) {
     return (
       <GuideSvgShell>
         <g transform="rotate(-5 128 54)">
@@ -58,7 +58,7 @@ function GuideGraphic({ index, slug }) {
     );
   }
 
-  if (key.includes('qr')) {
+  if (key.includes('qr') || key.includes('upi') || key.includes('whatsapp')) {
     return (
       <GuideSvgShell>
         <rect x="92" y="16" width="76" height="76" rx="12" fill="#ffffff" stroke="#bfdbfe" strokeWidth="2" />
@@ -139,7 +139,10 @@ function GuideGraphic({ index, slug }) {
     key.includes('unit') ||
     key.includes('currency') ||
     key.includes('conversion') ||
-    key.includes('exchange')
+    key.includes('exchange') ||
+    key.includes('sqft') ||
+    key.includes('cent') ||
+    key.includes('acre')
   ) {
     return (
       <GuideSvgShell>

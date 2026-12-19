@@ -65,6 +65,20 @@ const iconMap = {
   dateDifference: CalendarDays,
 };
 export const toolList = entries.map((tool) => ({ ...tool, icon: iconMap[tool.key] }));
+const EXTRA_MODE_SEARCH_TERMS = {
+  'upi-qr-code-generator': 'gpay google pay phonepe paytm bhim payment upi qr code',
+  'whatsapp-qr-code-generator': 'wa me whatsapp chat business message qr code',
+  'sqft-to-cent-converter': '1 cent 435.6 sq ft square feet land area tamil nadu kerala plot',
+  'cent-to-sqft-converter': 'cent to square feet sq ft land measurement patta',
+  'sqft-to-ground-converter': '1 ground 2400 sq ft chennai tamil nadu plot size',
+  'acre-to-cent-converter': '1 acre 100 cents agricultural plot land conversion',
+  'gold-gst-calculator': '3 percent gold gst jewellery making charges wastage hallmark bill',
+  'govt-exam-age-calculator': 'tnpsc ssc upsc ibps exam age limit cutoff eligibility',
+  'home-loan-emi-calculator': 'housing loan sbi hdfc icici monthly emi interest',
+  'usd-to-inr-converter': 'us dollar to indian rupee live exchange rate',
+  'aed-to-inr-converter': 'dubai uae dirham to indian rupee exchange rate',
+};
+
 function mapPresetRoutes(routes, parentTool, keyPrefix) {
   return routes.map((r) => ({
     key: `${keyPrefix}:${r.slug}`,
@@ -81,7 +95,7 @@ function mapPresetRoutes(routes, parentTool, keyPrefix) {
     tone: parentTool.tone,
     icon: iconMap[parentTool.key],
     to: `/tools/${r.slug}`,
-    searchText: `${r.name} ${r.slug.replace(/-/g, ' ')} ${parentTool.name} ${parentTool.category}`.toLowerCase(),
+    searchText: `${r.name} ${r.slug.replace(/-/g, ' ')} ${parentTool.name} ${parentTool.category} ${EXTRA_MODE_SEARCH_TERMS[r.slug] || ''}`.toLowerCase(),
   }));
 }
 
@@ -102,7 +116,7 @@ export const toolModeLinks = [
         tone: tool.tone,
         icon: tool.icon,
         to: `/tools/${modeSlug}`,
-        searchText: `${opt.label} ${modeSlug.replace(/-/g, ' ')} ${tool.name} ${tool.category} ${tool.description}`.toLowerCase(),
+        searchText: `${opt.label} ${modeSlug.replace(/-/g, ' ')} ${tool.name} ${tool.category} ${tool.description} ${EXTRA_MODE_SEARCH_TERMS[modeSlug] || ''}`.toLowerCase(),
       };
     });
   }),

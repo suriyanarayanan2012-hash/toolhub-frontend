@@ -186,21 +186,25 @@ export default function HomePage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return orderedPopular;
-    const modeMatches = toolModeLinks
+    const toSearchCard = (m) => ({
+      slug: m.key,
+      to: m.to,
+      name: m.name,
+      description: `${m.parentName} mode — opens directly on ${m.name}`,
+      category: m.category,
+      tone: m.tone,
+      icon: m.icon,
+    });
+    const exactModeMatches = toolModeLinks
       .filter((m) => m.name.toLowerCase().includes(q))
-      .map((m) => ({
-        slug: m.key,
-        to: m.to,
-        name: m.name,
-        description: `${m.parentName} mode — opens directly on ${m.name}`,
-        category: m.category,
-        tone: m.tone,
-        icon: m.icon,
-      }));
+      .map(toSearchCard);
+    const keywordModeMatches = toolModeLinks
+      .filter((m) => !m.name.toLowerCase().includes(q) && m.searchText.includes(q))
+      .map(toSearchCard);
     const toolMatches = availableTools.filter((t) =>
-      `${t.name} ${t.category} ${t.description}`.toLowerCase().includes(q),
+      `${t.name} ${t.category} ${t.description} ${t.seo || ''}`.toLowerCase().includes(q),
     );
-    return [...modeMatches, ...toolMatches];
+    return [...exactModeMatches, ...toolMatches, ...keywordModeMatches];
   }, [availableTools, orderedPopular, query]);
 
   function handleSearchSubmit(e) {

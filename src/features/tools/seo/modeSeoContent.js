@@ -1,5 +1,7 @@
 const EXAM_SEO_DETAILS = {
   'tnpsc-photo-signature-resizer': {
+    keywords:
+      'tnpsc photo signature resizer, tnpsc photo size 20kb to 50kb, tnpsc signature size 10kb to 20kb, tnpsc otr photo converter',
     summary:
       'Formats portrait photos to 275 × 355 px (3.5 × 4.5 cm ratio) inside 20–50 KB JPG and signatures to 280 × 120 px inside 10–20 KB JPG for TNPSC OTR and Group exams.',
     faqs: [
@@ -112,6 +114,8 @@ const EXAM_SEO_DETAILS = {
     ],
   },
   'sqft-to-cent-converter': {
+    keywords:
+      'sqft to cent converter, 1 cent in sq ft, square feet to cent calculator, tamil nadu land area converter, plot size calculator',
     summary:
       'Converts Square Feet (sq ft) into Cent accurately (1 Cent = 435.6 sq ft) for Tamil Nadu, Kerala, Karnataka, and South India real estate plots.',
     faqs: [
@@ -154,6 +158,8 @@ const EXAM_SEO_DETAILS = {
     ],
   },
   'sqft-to-ground-converter': {
+    keywords:
+      'sqft to ground converter, 1 ground in sq ft tamil nadu, 2400 sq ft ground calculator, chennai plot ground converter',
     summary:
       'Converts Square Feet (sq ft) to Grounds cleanly using the Tamil Nadu standard (1 Ground = 2,400 sq ft).',
     faqs: [
@@ -168,6 +174,8 @@ const EXAM_SEO_DETAILS = {
     ],
   },
   'upi-qr-code-generator': {
+    keywords:
+      'free upi qr code generator, gpay phonepe paytm qr maker, merchant payment qr code india, upi qr with logo',
     summary:
       'Creates scannable India UPI Payment QR codes compatible with Google Pay, PhonePe, Paytm, and BHIM from any UPI ID, with optional amount and logo.',
     faqs: [
@@ -182,6 +190,8 @@ const EXAM_SEO_DETAILS = {
     ],
   },
   'whatsapp-qr-code-generator': {
+    keywords:
+      'whatsapp qr code generator, wa.me chat qr code maker, business whatsapp qr with message',
     summary:
       'Generates click-to-chat WhatsApp QR codes (wa.me link) with optional pre-filled greeting text for shops, menus, posters, and business cards.',
     faqs: [
@@ -252,6 +262,8 @@ const EXAM_SEO_DETAILS = {
     ],
   },
   'gold-gst-calculator': {
+    keywords:
+      'gold 3 percent gst calculator, jewellery making charges gst, gold cgst sgst calculator, 22k gold bill calculator',
     summary:
       'Computes exact 3% Gold & Jewellery GST (1.5% CGST + 1.5% SGST) on bullion, gold ornaments, silver, and making charges.',
     faqs: [
@@ -266,6 +278,8 @@ const EXAM_SEO_DETAILS = {
     ],
   },
   'govt-exam-age-calculator': {
+    keywords:
+      'govt exam age limit calculator, tnpsc upsc ssc age cutoff calculator, exact age on cutoff date',
     summary:
       'Checks your exact completed age in years, months, and days on any TNPSC, UPSC, SSC, or bank exam cutoff date.',
     faqs: [
@@ -407,7 +421,10 @@ export function getModeSeoContent({
       ].filter(Boolean),
     ),
   ];
-  const keywords = [primaryKeyword, ...secondaryKeywords].join(', ');
+  const examDetail = EXAM_SEO_DETAILS[resolvedSlug];
+  const keywords = examDetail?.keywords
+    ? examDetail.keywords
+    : [primaryKeyword, ...secondaryKeywords].join(', ');
 
   const seoTitle =
     modeSeoTitle ||
@@ -421,7 +438,6 @@ export function getModeSeoContent({
       ? `${heading}: ${modeHint || tool.description} Free, fast, and private in your browser with instant results.`
       : tool.seo || tool.description);
 
-  const examDetail = EXAM_SEO_DETAILS[resolvedSlug];
   const shortIntro = examDetail
     ? examDetail.summary
     : isSubMode
