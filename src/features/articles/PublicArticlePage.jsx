@@ -5,6 +5,38 @@ import Seo from '../../components/seo/Seo.jsx';
 import { AdInArticle } from '../../components/ads/AdSlot.jsx';
 import { apiRequest } from '../../services/api/client.js';
 import { articles } from './articles.js';
+import { toolList, toolModeLinks } from '../tools/toolRegistry.js';
+
+function parseMarkdownSections(body = '') {
+  const lines = String(body || '').split(/\r?\n/);
+  const sections = [];
+  let current = { heading: 'Guide', paragraphs: [] };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('## ')) {
+      if (current.paragraphs.length) sections.push(current);
+      current = { heading: line.slice(3).trim(), paragraphs: [] };
+    } else {
+      current.paragraphs.push(line);
+    }
+  }
+  if (current.paragraphs.length) sections.push(current);
+  return sections;
+}
+
+function resolveToolLinks(relatedTools = []) {
+  return (relatedTools || [])
+    .map((slug) => {
+      const tool = toolList.find((t) => t.slug === slug);
+      if (tool) return [tool.name, `/tools/${tool.slug}`];
+      const mode = toolModeLinks.find((m) => m.slug === slug);
+      if (mode) return [mode.name, mode.to];
+      return [slug.replace(/-/g, ' '), `/tools/${slug}`];
+    })
+    .filter(Boolean);
+}
 
 export default function PublicArticlePage() {
   const { slug } = useParams();
@@ -24,6 +56,7 @@ export default function PublicArticlePage() {
         </h1>
         <Link
           to="/"
+          title="Return home"
           className="mt-3 inline-block text-[14px] font-semibold text-brand-600 hover:underline dark:text-blue-400"
         >
           Return home
@@ -32,16 +65,22 @@ export default function PublicArticlePage() {
     );
   }
 
+  const parsedRemoteSections = remote ? parseMarkdownSections(remote.body) : [];
+  const remoteWordCount = (remote?.body || '').split(/\s+/).filter(Boolean).length;
   const content = remote
     ? {
         ...remote,
-        description: remote.excerpt,
-        category: 'DailyTools guide',
-        readTime: `${Math.max(1, Math.ceil((remote.body || '').split(/\s+/).length / 220))} min read`,
-        sections: [
-          { heading: 'Article', paragraphs: (remote.body || '').split(/\n\s*\n/).filter(Boolean) },
-        ],
-        related: [],
+        description: remote.excerpt || fallback?.description,
+        category: remote.category || fallback?.category || 'DailyTools guide',
+        readTime: `${Math.max(1, Math.ceil(remoteWordCount / 200))} min read`,
+        sections:
+          parsedRemoteSections.length > 1 || remoteWordCount >= 180
+            ? parsedRemoteSections
+            : fallback?.sections || parsedRemoteSections,
+        related:
+          remote.relatedTools?.length
+            ? resolveToolLinks(remote.relatedTools)
+            : fallback?.related || [],
       }
     : article;
 
@@ -72,12 +111,13 @@ export default function PublicArticlePage() {
         >
           <Link
             to="/"
+            title="DailyTools Hub Home"
             className="inline-flex items-center gap-1 font-medium text-brand-600 hover:underline dark:text-blue-400"
           >
             <Home size={13} /> Home
           </Link>
           <span>/</span>
-          <a href="/#guides" className="hover:underline">
+          <a href="/#guides" title="Guides" className="hover:underline">
             Guides
           </a>
           <span>/</span>
@@ -136,6 +176,7 @@ export default function PublicArticlePage() {
                 {content.related.map(([name, path]) => (
                   <Link
                     to={path}
+                    title={name}
                     key={path}
                     className="flex items-center justify-between py-2.5 text-[13.5px] font-semibold text-brand-600 hover:underline dark:text-blue-400"
                   >

@@ -37,6 +37,9 @@ routeMap.set('/', {
   keywords:
     'online tools, free calculators, unit converter, image compressor, qr code generator, dailytools hub',
   h1: 'DailyTools Hub — Free Online Calculators, Converters & Utilities',
+  shortIntro:
+    'Fast, free, privacy-friendly browser tools for percentages, loan EMI, GST, image compression, QR codes, passwords, dates, and unit or currency conversions.',
+  relatedModes: toolList.map((t) => ({ label: t.title, to: `/tools/${t.slug}` })),
   priority: '1.0',
   changefreq: 'daily',
   jsonLd: {
@@ -273,7 +276,7 @@ function injectSeoHtml(baseHtml, entry) {
 
   html = html.replace('</head>', `    ${extraHead}\n  </head>`);
 
-  if (entry.path !== '/' && entry.h1) {
+  if (entry.h1) {
     const breadcrumbHtml = entry.breadcrumbs?.length
       ? `<nav aria-label="Breadcrumb">${entry.breadcrumbs
           .map((b, idx) =>

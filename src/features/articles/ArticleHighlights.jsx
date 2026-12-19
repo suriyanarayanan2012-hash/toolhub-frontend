@@ -91,11 +91,21 @@ function GuideGraphic({ index, slug }) {
 export default function ArticleHighlights() {
   const { data } = useQuery({
     queryKey: ['articles', 'highlights'],
-    queryFn: () => apiRequest('/articles?limit=3'),
+    queryFn: () => apiRequest('/articles?limit=12'),
     retry: false,
     staleTime: 300000,
   });
-  const listed = data?.items?.length ? data.items : articles;
+
+  const remoteItems = data?.items || [];
+  const listed = remoteItems.length
+    ? [
+        ...remoteItems,
+        ...articles.filter((a) => !remoteItems.some((r) => r.slug === a.slug)),
+      ]
+    : articles;
+
+  const featured = listed.slice(0, 3);
+  const moreGuides = listed.slice(3, 9);
 
   return (
     <section
@@ -113,24 +123,26 @@ export default function ArticleHighlights() {
               <span className="hidden sm:inline">Helpful Guides &amp; Articles</span>
             </h2>
             <p className="mt-0.5 hidden text-[13.5px] text-slate-500 sm:block dark:text-slate-400">
-              Learn, understand and get more from our tools.
+              Practical tutorials, formulas, and best practices for everyday tasks.
             </p>
           </div>
         </div>
         <Link
+          title={listed[0]?.title || 'Read Guides'}
           className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-bold text-brand-600 hover:underline sm:gap-1.5 sm:text-[13.5px] dark:text-blue-400"
           to={`/articles/${listed[0]?.slug || ''}`}
         >
           <span className="sm:hidden">View All</span>
-          <span className="hidden sm:inline">View All Guides</span>
+          <span className="hidden sm:inline">Read Featured Guide</span>
           <ArrowRight size={14} />
         </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-3.5 lg:gap-[18px]">
-        {listed.slice(0, 3).map((article, index) => (
+        {featured.map((article, index) => (
           <Link
             to={`/articles/${article.slug}`}
+            title={article.title}
             key={article.slug}
             className="group relative flex flex-row items-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft transition duration-200 ease-out hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card active:scale-[0.99] sm:flex-col sm:items-stretch dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/50"
           >
@@ -159,6 +171,29 @@ export default function ArticleHighlights() {
           </Link>
         ))}
       </div>
+
+      {moreGuides.length > 0 && (
+        <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {moreGuides.map((article) => (
+            <Link
+              key={article.slug}
+              to={`/articles/${article.slug}`}
+              title={article.title}
+              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left shadow-soft transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/50"
+            >
+              <div className="min-w-0">
+                <b className="block truncate text-[13.5px] font-bold text-slate-900 dark:text-white">
+                  {article.title}
+                </b>
+                <small className="mt-0.5 block truncate text-[12px] text-slate-500 dark:text-slate-400">
+                  {article.description || article.excerpt}
+                </small>
+              </div>
+              <ArrowRight size={15} className="shrink-0 text-brand-600 dark:text-blue-400" />
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
