@@ -1,36 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Copy,
-  RotateCcw,
-  Download,
-  Home,
-  Sparkles,
-  Calendar,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Home, RotateCcw } from 'lucide-react';
 import Seo from '../../components/seo/Seo.jsx';
 import { toolList } from './toolRegistry.js';
-import ToolGuideSection from './components/ToolGuideSection.jsx';
-import { getModeSeoContent } from './seo/modeSeoContent.js';
 import { apiRequest } from '../../services/api/client.js';
 import {
   setHistoricalCurrencyRates,
   setLiveCurrencyRates,
 } from './converters/currency-converter/index.js';
+import ToolField from './components/ToolField.jsx';
+import ToolResultCard from './components/ToolResultCard.jsx';
+import ToolGuideSection from './components/ToolGuideSection.jsx';
+import { getModeSeoContent } from './seo/modeSeoContent.js';
 
 const TONE_CLASSES = {
   blue: 'bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
   sky: 'bg-sky-50 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400',
-  teal: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
-  green: 'bg-emerald-50 text-emerald-500 dark:bg-emerald-500/20 dark:text-emerald-400',
-  purple: 'bg-violet-50 text-violet-600 dark:bg-violet-500/20 dark:text-violet-400',
-  indigo: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400',
+  purple: 'bg-purple-50 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400',
+  green: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
   orange: 'bg-orange-50 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400',
-  red: 'bg-red-50 text-red-600 dark:bg-red-500/20 dark:text-red-400',
   pink: 'bg-pink-50 text-pink-600 dark:bg-pink-500/20 dark:text-pink-400',
-  cyan: 'bg-cyan-50 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400',
 };
 
 export default function ToolPage({
@@ -48,6 +37,7 @@ export default function ToolPage({
   const validUrlMode =
     modeField && urlMode && modeField.options.some((o) => o.value === urlMode) ? urlMode : null;
   const resolvedMode = defaultMode || validUrlMode || modeField?.default;
+
   const initial = Object.fromEntries(
     tool.fields.filter((f) => f.default !== undefined).map((f) => [f.name, f.default]),
   );
@@ -60,6 +50,7 @@ export default function ToolPage({
   if (defaultFormat) {
     initial.format = defaultFormat;
   }
+
   const hasSteps = Array.isArray(tool.stepsFlow) && tool.stepsFlow.length > 0;
   const [step, setStep] = useState(1);
   const [values, setValues] = useState(initial);
@@ -89,7 +80,7 @@ export default function ToolPage({
 
   useEffect(() => {
     const el = pillsRef.current;
-    if (!el || defaultMode || validUrlMode) return;
+    if (!el) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     if (el.scrollWidth <= el.clientWidth + 8) return;
     const maxScroll = el.scrollWidth - el.clientWidth;
@@ -270,7 +261,6 @@ export default function ToolPage({
     modeSeoTitle,
     modeSeoDescription,
   });
-  const jsonLd = seoContent.buildStructuredData(location.origin);
 
   return (
     <>
@@ -278,7 +268,7 @@ export default function ToolPage({
         title={seoContent.seoTitle}
         description={seoContent.seoDescription}
         path={`/tools/${seoContent.resolvedSlug}`}
-        structuredData={jsonLd}
+        structuredData={seoContent.buildStructuredData(location.origin)}
       />
 
       <div className="dt-enter mx-auto w-full max-w-[1160px] px-3 pb-10 pt-3 sm:px-4 md:pt-5 xl:max-w-[1220px]">
@@ -287,7 +277,10 @@ export default function ToolPage({
           aria-label="Breadcrumb"
           className="mb-3 hidden items-center gap-1.5 text-[12.5px] text-slate-500 md:flex dark:text-slate-400"
         >
-          <Link to="/" className="inline-flex items-center gap-1 font-medium text-brand-600 hover:underline dark:text-blue-400">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1 font-medium text-brand-600 hover:underline dark:text-blue-400"
+          >
             <Home size={13} /> Home
           </Link>
           <span>/</span>
@@ -326,12 +319,14 @@ export default function ToolPage({
           </div>
         </div>
 
-        {/* Workspace immediately visible above the fold — zero scrolling needed */}
+        {/* Workspace immediately visible above the fold */}
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-[1.15fr_0.85fr] md:gap-5">
           <section className="md:rounded-2xl md:border md:border-slate-200 md:bg-white md:p-5 md:shadow-soft dark:md:border-slate-800 dark:md:bg-slate-900">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="text-[15.5px] font-extrabold text-slate-900 sm:text-[17px] dark:text-white">
-                Enter your details
+                {hasSteps
+                  ? `Step ${step} of ${tool.stepsFlow.length}: ${tool.stepsFlow[step - 1]}`
+                  : 'Enter your details'}
               </h2>
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                 Instant results
@@ -339,35 +334,25 @@ export default function ToolPage({
             </div>
 
             {hasSteps && (
-              <div
-                className={`mb-3 grid gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-700 dark:bg-slate-800 ${
-                  tool.stepsFlow.length === 5
-                    ? 'grid-cols-5'
-                    : tool.stepsFlow.length === 4
-                      ? 'grid-cols-4'
-                      : 'grid-cols-3'
-                }`}
-              >
-                {tool.stepsFlow.map((title, idx) => {
-                  const num = idx + 1;
-                  const active = step === num;
+              <div className="mb-3 flex gap-1.5">
+                {tool.stepsFlow.map((labelText, idx) => {
+                  const sNum = idx + 1;
+                  const current = step === sNum;
+                  const done = step > sNum;
                   return (
                     <button
-                      key={title}
+                      key={labelText}
                       type="button"
-                      onClick={() => {
-                        if (num <= step || !formRef.current || formRef.current.reportValidity()) {
-                          setStep(num);
-                        }
-                      }}
-                      className={`h-8 truncate rounded-lg px-1 text-[10.5px] font-bold transition sm:px-2 sm:text-[12px] ${
-                        active
-                          ? 'bg-white text-brand-600 shadow-sm dark:bg-slate-900 dark:text-blue-400'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                      onClick={() => setStep(sNum)}
+                      className={`h-1.5 flex-1 rounded-full transition ${
+                        current
+                          ? 'bg-brand-600 dark:bg-blue-500'
+                          : done
+                            ? 'bg-brand-200 dark:bg-blue-900'
+                            : 'bg-slate-200 dark:bg-slate-700'
                       }`}
-                    >
-                      {title}
-                    </button>
+                      aria-label={`Step ${sNum}: ${labelText}`}
+                    />
                   );
                 })}
               </div>
@@ -384,287 +369,17 @@ export default function ToolPage({
                   const fieldSteps = Array.isArray(field.step) ? field.step : [field.step || 1];
                   if (hasSteps && !fieldSteps.includes(step)) return null;
                   if (typeof field.visible === 'function' && !field.visible(values)) return null;
-                  const label =
-                    typeof field.label === 'function' ? field.label(values) : field.label;
-                  const placeholder =
-                    typeof field.placeholder === 'function'
-                      ? field.placeholder(values)
-                      : field.placeholder;
-                  const hint =
-                    typeof field.hint === 'function' ? field.hint(values) : field.hint;
-                  const isRequired =
-                    typeof field.required === 'function'
-                      ? field.required(values)
-                      : field.required !== false;
-                  const wide =
-                    typeof field.wide === 'function' ? field.wide(values) : field.wide;
-                  const full =
-                    wide ||
-                    field.type === 'textarea' ||
-                    field.type === 'file' ||
-                    field.type === 'pills' ||
-                    field.type === 'chips' ||
-                    field.type === 'segmented' ||
-                    field.type === 'checkbox-group';
-
-                  if (field.type === 'pills') {
-                    const activeVal = values[field.name] ?? field.default ?? '';
-                    return (
-                      <div key={field.name} className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
-                        <span className="text-[12px] font-semibold text-slate-700 sm:text-[13px] dark:text-slate-300">
-                          {label}
-                        </span>
-                        <div
-                          ref={pillsRef}
-                          className="dt-no-scrollbar flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
-                        >
-                          {field.options.map((o) => {
-                            const active = activeVal === o.value;
-                            return (
-                              <button
-                                key={o.value}
-                                ref={active ? activePillRef : null}
-                                type="button"
-                                onClick={() => update(field.name, o.value, true)}
-                                className={`shrink-0 touch-manipulation rounded-full border px-3 py-1.5 text-[12px] font-semibold transition duration-150 active:scale-95 ${
-                                  active
-                                    ? 'border-brand-600 bg-brand-600 text-white shadow-sm dark:border-blue-500 dark:bg-blue-600'
-                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500'
-                                }`}
-                              >
-                                {o.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {hint && (
-                          <small className="text-[11.5px] font-medium text-brand-600 dark:text-blue-400">
-                            {hint}
-                          </small>
-                        )}
-                      </div>
-                    );
-                  }
-
-                  if (field.type === 'checkbox-group') {
-                    return (
-                      <div key={field.name} className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
-                        <span className="text-[12px] font-semibold text-slate-700 sm:text-[13px] dark:text-slate-300">
-                          {label}
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {field.options.map((o) => {
-                            const checked = Boolean(values[o.name]);
-                            return (
-                              <label
-                                key={o.name}
-                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition ${
-                                  checked
-                                    ? 'border-brand-600 bg-brand-50 text-brand-700 dark:border-blue-500 dark:bg-blue-500/15 dark:text-blue-300'
-                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                                }`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(e) => update(o.name, e.target.checked)}
-                                  className="h-3.5 w-3.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                                />
-                                <span>{o.label}</span>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  if (field.type === 'chips') {
-                    const activeVal = values[field.name] ?? field.default ?? '';
-                    return (
-                      <div key={field.name} className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
-                        <span className="text-[12px] font-semibold text-slate-700 sm:text-[13px] dark:text-slate-300">
-                          {label}
-                        </span>
-                        <div className="grid grid-cols-6 gap-1.5">
-                          {field.options.map((o) => {
-                            const active = activeVal === o.value;
-                            return (
-                              <button
-                                key={o.value}
-                                type="button"
-                                onClick={() => update(field.name, o.value)}
-                                className={`h-9 touch-manipulation rounded-xl border text-[12.5px] font-bold transition duration-150 active:scale-95 ${
-                                  active
-                                    ? 'border-brand-600 bg-brand-600 text-white shadow-sm dark:border-blue-500 dark:bg-blue-600'
-                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500'
-                                }`}
-                              >
-                                {o.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  if (field.type === 'segmented') {
-                    const opts =
-                      typeof field.options === 'function' ? field.options(values) : field.options;
-                    const rawVal = values[field.name] ?? field.default ?? '';
-                    const activeVal = opts.some((o) => o.value === rawVal)
-                      ? rawVal
-                      : (opts[0]?.value ?? '');
-                    return (
-                      <div key={field.name} className="flex min-w-0 flex-col gap-1 sm:col-span-2">
-                        <span className="text-[12px] font-semibold text-slate-700 sm:text-[13px] dark:text-slate-300">
-                          {label}
-                        </span>
-                        <div
-                          className={`grid gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-700 dark:bg-slate-800 ${
-                            opts.length === 4
-                              ? 'grid-cols-4'
-                              : opts.length === 3
-                                ? 'grid-cols-3'
-                                : 'grid-cols-2'
-                          }`}
-                        >
-                          {opts.map((o) => {
-                            const active = activeVal === o.value;
-                            return (
-                              <button
-                                key={o.value}
-                                type="button"
-                                onClick={() => update(field.name, o.value, true)}
-                                className={`h-8 touch-manipulation rounded-lg text-[12.5px] font-bold transition ${
-                                  active
-                                    ? 'bg-white text-brand-600 shadow-sm dark:bg-slate-900 dark:text-blue-400'
-                                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                                }`}
-                              >
-                                {o.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  if (field.type === 'date') {
-                    return (
-                      <DateInput
-                        key={field.name}
-                        label={label}
-                        value={values[field.name] ?? field.default ?? ''}
-                        required={field.required !== false}
-                        full={full}
-                        hint={hint}
-                        onChange={(val) => update(field.name, val)}
-                      />
-                    );
-                  }
-
                   return (
-                    <label
+                    <ToolField
                       key={field.name}
-                      className={`flex min-w-0 flex-col gap-1 ${full ? 'sm:col-span-2' : ''}`}
-                    >
-                      <span className="text-[12px] font-semibold text-slate-700 sm:text-[13px] dark:text-slate-300">
-                        {label}
-                      </span>
-                      {field.type === 'select' ? (
-                        <select
-                          value={values[field.name] ?? field.default ?? ''}
-                          required={isRequired}
-                          onChange={(e) => update(field.name, e.target.value)}
-                          className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[13.5px] text-slate-900 outline-none transition focus:border-brand-600 focus:bg-white sm:h-11 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-800"
-                        >
-                          {(typeof field.options === 'function'
-                            ? field.options(values)
-                            : field.options
-                          ).map((o) => (
-                            <option
-                              key={o.value}
-                              value={o.value}
-                              className="bg-white text-slate-900 dark:bg-slate-800 dark:text-white"
-                            >
-                              {o.label}
-                            </option>
-                          ))}
-                        </select>
-                      ) : field.type === 'textarea' ? (
-                        <div className="space-y-1.5">
-                          {tool.pasteSupport && (
-                            <div className="flex justify-end">
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  try {
-                                    const clip = await navigator.clipboard.readText();
-                                    if (clip) update(field.name, clip);
-                                  } catch {
-                                    setNotice('Use Ctrl+V / Cmd+V to paste text.');
-                                  }
-                                }}
-                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                              >
-                                Paste text
-                              </button>
-                            </div>
-                          )}
-                          <AutoTextarea
-                            placeholder={placeholder}
-                            value={values[field.name] ?? ''}
-                            required={isRequired}
-                            onChange={(val) => update(field.name, val)}
-                          />
-                        </div>
-                      ) : field.type === 'file' ? (
-                        <FilePreviewInput
-                          value={values[field.name]}
-                          accept={field.accept}
-                          multiple={Boolean(field.multiple)}
-                          required={isRequired}
-                          onChange={(val) => update(field.name, val)}
-                        />
-                      ) : field.type === 'color' ? (
-                        <div className="flex h-10 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 sm:h-11 dark:border-slate-700 dark:bg-slate-800">
-                          <input
-                            type="color"
-                            value={values[field.name] ?? field.default ?? '#000000'}
-                            onChange={(e) => update(field.name, e.target.value)}
-                            className="h-7 w-10 cursor-pointer rounded-md border-0 bg-transparent p-0"
-                          />
-                          <input
-                            type="text"
-                            value={values[field.name] ?? field.default ?? '#000000'}
-                            onChange={(e) => update(field.name, e.target.value)}
-                            maxLength={7}
-                            aria-label={`${label} hex`}
-                            className="min-w-0 flex-1 bg-transparent font-mono text-[13px] font-semibold uppercase text-slate-800 outline-none dark:text-slate-100"
-                          />
-                        </div>
-                      ) : (
-                        <input
-                          type={field.type || 'number'}
-                          min={field.min}
-                          max={field.max}
-                          step={field.step || 'any'}
-                          placeholder={placeholder}
-                          value={values[field.name] ?? field.default ?? ''}
-                          onChange={(e) => update(field.name, e.target.value)}
-                          required={isRequired}
-                          className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-[13.5px] text-slate-900 outline-none transition focus:border-brand-600 focus:bg-white sm:h-11 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400 dark:focus:bg-slate-800"
-                        />
-                      )}
-                      {hint && (
-                        <small className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {hint}
-                        </small>
-                      )}
-                    </label>
+                      field={field}
+                      tool={tool}
+                      values={values}
+                      update={update}
+                      setNotice={setNotice}
+                      pillsRef={pillsRef}
+                      activePillRef={activePillRef}
+                    />
                   );
                 })}
               </div>
@@ -725,126 +440,16 @@ export default function ToolPage({
             </form>
           </section>
 
-          <section
-            ref={resultRef}
-            aria-live="polite"
-            className="flex flex-col justify-between rounded-2xl border border-blue-100 bg-gradient-to-br from-[#f4f8ff] to-[#ebf2ff] p-4 sm:p-5 dark:border-slate-800 dark:from-[#0f1b33] dark:to-[#111f3b]"
-          >
-            <div className="mb-3 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.9px] text-brand-600 dark:text-blue-400">
-              <Sparkles size={14} />
-              <span>Your Result</span>
-            </div>
-
-            {result ? (
-              <div className="dt-enter flex flex-1 flex-col justify-between">
-                {result?.download && !String(result.filename || '').endsWith('.zip') && (
-                  <div className="mb-3 overflow-hidden rounded-xl border border-blue-100 bg-white/80 p-1.5 dark:border-slate-700 dark:bg-slate-900/70">
-                    <img
-                      src={result.download}
-                      alt="Processed output preview"
-                      className="mx-auto max-h-[150px] w-auto rounded-lg object-contain"
-                    />
-                  </div>
-                )}
-                <div className="flex-1 break-words text-[20px] font-extrabold text-slate-900 sm:text-[24px] dark:text-white">
-                  {typeof displayedResult === 'string' ? (
-                    <span className="whitespace-pre-wrap">{displayedResult}</span>
-                  ) : (
-                    <ResultValue value={displayedResult} />
-                  )}
-                </div>
-                {displayedResult?._note && (
-                  <p className="mt-3 text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-                    {displayedResult._note}
-                  </p>
-                )}
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={copy}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-[12.5px] font-semibold text-slate-700 shadow-sm hover:border-brand-200 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    <Copy size={14} /> Copy
-                  </button>
-                  {result?._precise && (
-                    <button
-                      type="button"
-                      onClick={() => setHighPrecision((v) => !v)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-[12.5px] font-semibold text-brand-600 shadow-sm hover:border-brand-200 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400"
-                    >
-                      {highPrecision ? '2 decimals' : 'More precision'}
-                    </button>
-                  )}
-                  {result?.download && (
-                    <a
-                      href={result.download}
-                      download={result.filename}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 text-[12.5px] font-semibold text-white shadow-sm hover:bg-brand-700"
-                    >
-                      <Download size={14} /> {result._downloadLabel || 'Download'}
-                    </a>
-                  )}
-                  {tool.downloadTxt && (typeof displayedResult === 'string' || values.text) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const content =
-                          typeof displayedResult === 'string'
-                            ? displayedResult
-                            : String(values.text || '');
-                        const blob = new Blob([content], {
-                          type: 'text/plain;charset=utf-8',
-                        });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download =
-                          typeof displayedResult === 'string'
-                            ? 'converted-text.txt'
-                            : 'text-export.txt';
-                        a.click();
-                        URL.revokeObjectURL(url);
-                      }}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 text-[12.5px] font-semibold text-white shadow-sm hover:bg-brand-700"
-                    >
-                      <Download size={14} /> Download TXT
-                    </button>
-                  )}
-                </div>
-                {Array.isArray(result?._downloads) && result._downloads.length > 0 && (
-                  <div className="mt-3 space-y-1.5 border-t border-blue-200/70 pt-3 dark:border-slate-700">
-                    <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                      Individual files
-                    </span>
-                    <div className="max-h-[160px] space-y-1.5 overflow-y-auto pr-1">
-                      {result._downloads.map((d) => (
-                        <a
-                          key={d.filename}
-                          href={d.url}
-                          download={d.filename}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-blue-100 bg-white/80 px-2.5 py-1.5 text-[12px] font-semibold text-slate-700 hover:border-brand-300 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200"
-                        >
-                          <span className="truncate">{d.filename}</span>
-                          <span className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
-                            {d.meta} ↓
-                          </span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex flex-1 flex-col items-center justify-center py-4 text-center sm:py-8">
-                <b className="text-[14.5px] font-bold text-slate-800 dark:text-slate-100">
-                  Your result will appear here
-                </b>
-                <span className="mt-1 max-w-[260px] text-[12.5px] text-slate-500 dark:text-slate-400">
-                  Fill in the details and tap {tool.action || 'Calculate'}.
-                </span>
-              </div>
-            )}
-          </section>
+          <ToolResultCard
+            tool={tool}
+            values={values}
+            result={result}
+            displayedResult={displayedResult}
+            highPrecision={highPrecision}
+            setHighPrecision={setHighPrecision}
+            onCopy={copy}
+            resultRef={resultRef}
+          />
         </div>
 
         {(error || notice) && (
@@ -869,191 +474,5 @@ export default function ToolPage({
         />
       </div>
     </>
-  );
-}
-
-function DateInput({ label, value, required, full, hint, onChange }) {
-  const inputRef = useRef(null);
-  const currentYear = new Date().getFullYear();
-  const years = [];
-  for (let y = currentYear + 20; y >= 1920; y--) years.push(y);
-
-  const selectedYear = value && /^\d{4}/.test(value) ? Number(value.slice(0, 4)) : '';
-  const todayIso = () => {
-    const d = new Date();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    return `${d.getFullYear()}-${mm}-${dd}`;
-  };
-
-  function openPicker() {
-    const el = inputRef.current;
-    if (!el) return;
-    el.focus();
-    try {
-      el.showPicker?.();
-    } catch {
-      // fallback for browsers without showPicker
-    }
-  }
-
-  function changeYear(yr) {
-    if (!yr) return;
-    const rest = value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.slice(4) : '-01-01';
-    onChange(`${yr}${rest}`);
-  }
-
-  return (
-    <div className={`flex min-w-0 flex-col gap-1 ${full ? 'sm:col-span-2' : ''}`}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-semibold text-slate-700 sm:text-[13px] dark:text-slate-300">
-          {label}
-        </span>
-        <button
-          type="button"
-          onClick={() => onChange(todayIso())}
-          className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-600 transition hover:bg-brand-100 active:scale-95 dark:bg-blue-500/20 dark:text-blue-300"
-        >
-          Today
-        </button>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <div className="relative flex-1 min-w-0">
-          <input
-            ref={inputRef}
-            type="date"
-            value={value}
-            required={required}
-            onClick={openPicker}
-            onChange={(e) => onChange(e.target.value)}
-            className="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 pl-3 pr-9 text-[13.5px] text-slate-900 outline-none transition focus:border-brand-600 focus:bg-white sm:h-11 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-800"
-          />
-          <button
-            type="button"
-            aria-label={`Open calendar for ${label}`}
-            onClick={openPicker}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-blue-400"
-          >
-            <Calendar size={16} />
-          </button>
-        </div>
-        <select
-          aria-label={`${label} quick year`}
-          value={selectedYear}
-          onChange={(e) => changeYear(e.target.value)}
-          className="h-10 w-[86px] shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-2 text-[13px] font-semibold text-slate-800 outline-none transition focus:border-brand-600 focus:bg-white sm:h-11 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-        >
-          <option value="" className="bg-white text-slate-900 dark:bg-slate-800 dark:text-white">
-            Year
-          </option>
-          {years.map((y) => (
-            <option key={y} value={y} className="bg-white text-slate-900 dark:bg-slate-800 dark:text-white">
-              {y}
-            </option>
-          ))}
-        </select>
-      </div>
-      {hint && (
-        <small className="text-[11px] text-slate-500 dark:text-slate-400">{hint}</small>
-      )}
-    </div>
-  );
-}
-
-function AutoTextarea({ placeholder, value, required, onChange }) {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
-  }, [value]);
-
-  return (
-    <textarea
-      ref={ref}
-      rows={1}
-      placeholder={placeholder}
-      value={value}
-      required={required}
-      onChange={(e) => onChange(e.target.value)}
-      className="min-h-[40px] max-h-[200px] w-full resize-none overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-[13.5px] leading-snug text-slate-900 outline-none transition focus:border-brand-600 focus:bg-white sm:min-h-[44px] sm:py-2.5 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400 dark:focus:bg-slate-800"
-    />
-  );
-}
-
-function FilePreviewInput({ value, accept, multiple, required, onChange }) {
-  const [previewUrl, setPreviewUrl] = useState('');
-  const files = Array.isArray(value) ? value : value ? [value] : [];
-  const firstFile = files[0];
-
-  useEffect(() => {
-    if (!firstFile || !String(firstFile.type || '').startsWith('image/')) {
-      setPreviewUrl('');
-      return;
-    }
-    const url = URL.createObjectURL(firstFile);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [firstFile]);
-
-  const fmtBytes = (b) =>
-    b >= 1024 * 1024 ? `${(b / (1024 * 1024)).toFixed(2)} MB` : `${(b / 1024).toFixed(1)} KB`;
-
-  return (
-    <div className="space-y-2">
-      <input
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        required={required}
-        onChange={(e) =>
-          onChange(multiple ? Array.from(e.target.files || []) : e.target.files?.[0])
-        }
-        className="w-full cursor-pointer rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3 py-2.5 text-[13px] text-slate-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-[12px] file:font-bold file:text-brand-600 hover:border-brand-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:file:bg-blue-500/20 dark:file:text-blue-300"
-      />
-      {files.length > 0 && (
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-2 dark:border-slate-700 dark:bg-slate-800/80">
-          {previewUrl && (
-            <img
-              src={previewUrl}
-              alt="Selected preview"
-              className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-700"
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            <b className="block truncate text-[12.5px] font-bold text-slate-800 dark:text-slate-100">
-              {files.length === 1 ? firstFile.name : `${files.length} images selected`}
-            </b>
-            <small className="text-[11.5px] text-slate-500 dark:text-slate-400">
-              {fmtBytes(files.reduce((sum, f) => sum + (f.size || 0), 0))} total
-            </small>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ResultValue({ value }) {
-  return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {Object.entries(value)
-        .filter(([k]) => k !== 'download' && k !== 'filename' && !k.startsWith('_'))
-        .map(([key, val]) => (
-          <div
-            key={key}
-            className="rounded-xl border border-blue-100 bg-white/80 px-3 py-2 dark:border-slate-700 dark:bg-slate-900/70"
-          >
-            <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              {key}
-            </span>
-            <b className="block text-[16px] font-extrabold text-slate-900 dark:text-white">
-              {val}
-            </b>
-          </div>
-        ))}
-    </div>
   );
 }
