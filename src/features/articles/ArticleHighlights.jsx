@@ -79,7 +79,7 @@ function GuideGraphic({ index, slug }) {
     );
   }
 
-  if (key.includes('password')) {
+  if (key.includes('password') || key.includes('passphrase') || key.includes('security')) {
     return (
       <GuideSvgShell>
         <path
@@ -135,7 +135,12 @@ function GuideGraphic({ index, slug }) {
     );
   }
 
-  if (key.includes('unit') || key.includes('currency') || key.includes('conversion')) {
+  if (
+    key.includes('unit') ||
+    key.includes('currency') ||
+    key.includes('conversion') ||
+    key.includes('exchange')
+  ) {
     return (
       <GuideSvgShell>
         <rect x="76" y="24" width="52" height="58" rx="10" fill="#4f8ef7" />
@@ -175,7 +180,7 @@ function GuideGraphic({ index, slug }) {
     );
   }
 
-  if (key.includes('emi')) {
+  if (key.includes('emi') || key.includes('loan') || key.includes('prepayment')) {
     return (
       <GuideSvgShell>
         <g transform="rotate(-10 135 55)">
@@ -207,7 +212,12 @@ function GuideGraphic({ index, slug }) {
     );
   }
 
-  if (key.includes('image') || key.includes('compress')) {
+  if (
+    key.includes('image') ||
+    key.includes('compress') ||
+    key.includes('photo') ||
+    key.includes('resize')
+  ) {
     return (
       <GuideSvgShell>
         <g transform="rotate(-6 122 52)">
@@ -277,21 +287,66 @@ function GuideGraphic({ index, slug }) {
   );
 }
 
-export default function ArticleHighlights() {
+export function useGuidesList() {
   const { data } = useQuery({
     queryKey: ['articles', 'highlights'],
-    queryFn: () => apiRequest('/articles?limit=12'),
+    queryFn: () => apiRequest('/articles?limit=24'),
     retry: false,
     staleTime: 300000,
   });
 
   const remoteItems = data?.items || [];
-  const listed = remoteItems.length
-    ? [
-        ...remoteItems,
-        ...articles.filter((a) => !remoteItems.some((r) => r.slug === a.slug)),
-      ]
-    : articles;
+  if (!remoteItems.length) return articles;
+
+  const merged = [...remoteItems, ...articles.filter((a) => !remoteItems.some((r) => r.slug === a.slug))];
+  return merged.map((item) => {
+    const localMatch = articles.find((a) => a.slug === item.slug);
+    return {
+      ...localMatch,
+      ...item,
+      category: item.category || localMatch?.category,
+      description: item.description || item.excerpt || localMatch?.description,
+    };
+  });
+}
+
+export function GuideCard({ article, index }) {
+  return (
+    <Link
+      to={`/articles/${article.slug}`}
+      title={article.title}
+      className="group relative flex h-full flex-row items-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft transition duration-200 ease-out hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card active:scale-[0.99] sm:flex-col sm:items-stretch dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/50"
+    >
+      <div className="relative grid w-[90px] shrink-0 self-stretch place-items-center bg-gradient-to-b from-[#f0f6ff] to-[#f8fbff] p-1.5 sm:w-auto sm:px-3.5 sm:pb-1 sm:pt-3 dark:from-[#172540] dark:to-[#111b2e]">
+        <GuideGraphic index={index} slug={article.slug} />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col px-3 py-3 sm:px-4 sm:pb-4 sm:pt-3">
+        {article.category && (
+          <span className="mb-1 inline-block w-fit rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:bg-blue-500/15 dark:text-blue-300">
+            {article.category}
+          </span>
+        )}
+        <b className="line-clamp-2 text-[14px] font-extrabold leading-snug text-slate-900 group-hover:text-brand-600 sm:text-[15px] dark:text-white dark:group-hover:text-blue-400">
+          {article.title}
+        </b>
+        <p className="mt-1.5 line-clamp-2 flex-1 text-[12px] leading-relaxed text-slate-500 sm:text-[12.5px] dark:text-slate-400">
+          {article.description || article.excerpt}
+        </p>
+        <span className="mt-2.5 hidden items-center gap-1.5 text-[13px] font-bold text-brand-600 sm:inline-flex dark:text-blue-400">
+          Read Guide <ArrowRight size={13} />
+        </span>
+      </div>
+      <ArrowRight
+        size={16}
+        className="mr-3 shrink-0 text-slate-500 sm:hidden dark:text-slate-400"
+      />
+    </Link>
+  );
+}
+
+export default function ArticleHighlights() {
+  const listed = useGuidesList();
+  const visibleGuides = listed.slice(0, 8);
 
   return (
     <section
@@ -314,48 +369,19 @@ export default function ArticleHighlights() {
           </div>
         </div>
         <Link
-          title={listed[0]?.title || 'Read Featured Guide'}
+          title={`View all ${listed.length} guides and tutorials`}
           className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-bold text-brand-600 hover:underline sm:gap-1.5 sm:text-[13.5px] dark:text-blue-400"
-          to={`/articles/${listed[0]?.slug || ''}`}
+          to="/articles"
         >
-          <span className="sm:hidden">Featured</span>
-          <span className="hidden sm:inline">Read Featured Guide</span>
+          <span className="sm:hidden">View All ({listed.length})</span>
+          <span className="hidden sm:inline">View All {listed.length} Guides</span>
           <ArrowRight size={14} />
         </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-        {listed.map((article, index) => (
-          <Link
-            to={`/articles/${article.slug}`}
-            title={article.title}
-            key={article.slug}
-            className="group relative flex h-full flex-row items-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft transition duration-200 ease-out hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card active:scale-[0.99] sm:flex-col sm:items-stretch dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/50"
-          >
-            <div className="relative grid w-[90px] shrink-0 self-stretch place-items-center bg-gradient-to-b from-[#f0f6ff] to-[#f8fbff] p-1.5 sm:w-auto sm:px-3.5 sm:pb-1 sm:pt-3 dark:from-[#172540] dark:to-[#111b2e]">
-              <GuideGraphic index={index} slug={article.slug} />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col px-3 py-3 sm:px-4 sm:pb-4 sm:pt-3">
-              {article.category && (
-                <span className="mb-1 inline-block w-fit rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:bg-blue-500/15 dark:text-blue-300">
-                  {article.category}
-                </span>
-              )}
-              <b className="line-clamp-2 text-[14px] font-extrabold leading-snug text-slate-900 group-hover:text-brand-600 sm:text-[15px] dark:text-white dark:group-hover:text-blue-400">
-                {article.title}
-              </b>
-              <p className="mt-1.5 line-clamp-2 flex-1 text-[12px] leading-relaxed text-slate-500 sm:text-[12.5px] dark:text-slate-400">
-                {article.description || article.excerpt}
-              </p>
-              <span className="mt-2.5 hidden items-center gap-1.5 text-[13px] font-bold text-brand-600 sm:inline-flex dark:text-blue-400">
-                Read Guide <ArrowRight size={13} />
-              </span>
-            </div>
-            <ArrowRight
-              size={16}
-              className="mr-3 shrink-0 text-slate-500 sm:hidden dark:text-slate-400"
-            />
-          </Link>
+        {visibleGuides.map((article, index) => (
+          <GuideCard key={article.slug} article={article} index={index} />
         ))}
       </div>
     </section>

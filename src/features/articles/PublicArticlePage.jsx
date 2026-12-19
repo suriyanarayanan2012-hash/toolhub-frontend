@@ -117,9 +117,9 @@ export default function PublicArticlePage() {
             <Home size={13} /> Home
           </Link>
           <span>/</span>
-          <a href="/#guides" title="Guides" className="hover:underline">
+          <Link to="/articles" title="All Guides" className="hover:underline">
             Guides
-          </a>
+          </Link>
           <span>/</span>
           <b className="truncate font-semibold text-slate-800 dark:text-slate-200">
             {content.title}

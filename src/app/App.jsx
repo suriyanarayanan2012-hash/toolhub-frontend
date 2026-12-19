@@ -5,6 +5,7 @@ import MainLayout from './layouts/MainLayout.jsx';
 import HomePage from '../features/home/HomePage.jsx';
 import ToolPage from '../features/tools/ToolPage.jsx';
 import ArticlePage from '../features/articles/PublicArticlePage.jsx';
+import ArticlesIndexPage from '../features/articles/ArticlesIndexPage.jsx';
 import { toolList, toolModeLinks } from '../features/tools/toolRegistry.js';
 import { apiRequest } from '../services/api/client.js';
 import { usePublicSettings } from '../services/api/usePublicSettings.js';
@@ -97,6 +98,7 @@ export default function App() {
               />
             );
           })}
+        <Route path="/articles" element={<ArticlesIndexPage />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/:slug" element={<LegalPage />} />

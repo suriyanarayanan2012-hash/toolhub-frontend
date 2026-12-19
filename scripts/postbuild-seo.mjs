@@ -109,7 +109,35 @@ for (const modeLink of toolModeLinks) {
   });
 }
 
-// 4. Guides / Articles
+// 4. Guides / Articles index + individual articles
+routeMap.set('/articles', {
+  path: '/articles',
+  title: 'All Guides & Tutorials | DailyTools Hub',
+  description:
+    'Explore practical guides covering EMI balance transfers, GST invoicing, 20KB–100KB govt exam photos, forex markups, strong passwords, and everyday calculations.',
+  keywords:
+    'dailytools hub guides, emi guide, gst reverse calculation, passport photo kb resize, currency markup tips',
+  h1: 'Helpful Guides & Tutorials',
+  shortIntro:
+    'Practical formulas, worked examples, and checklists to get faster, more accurate results from every calculator, converter, and image utility.',
+  relatedModes: articles.map((a) => ({ label: a.title, to: `/articles/${a.slug}` })),
+  breadcrumbs: [
+    { name: 'Home', to: '/' },
+    { name: 'Guides', to: '/articles' },
+  ],
+  priority: '0.8',
+  changefreq: 'weekly',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'All Guides & Tutorials | DailyTools Hub',
+    description:
+      'Explore practical guides covering EMI balance transfers, GST invoicing, 20KB–100KB govt exam photos, forex markups, strong passwords, and everyday calculations.',
+    url: `${siteOrigin}/articles`,
+    publisher: { '@type': 'Organization', name: 'DailyTools Hub', url: `${siteOrigin}/` },
+  },
+});
+
 for (const article of articles) {
   const routePath = `/articles/${article.slug}`;
   const title = `${article.title} | DailyTools Hub`;
