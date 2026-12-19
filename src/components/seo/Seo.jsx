@@ -11,17 +11,21 @@ export default function Seo({ title, description, path, structuredData }) {
       }
       el.setAttribute(attr, value);
     };
+    const canonicalUrl = `${location.origin}${path}`;
     set('meta[name="description"]', 'content', description, 'name', 'description');
     set('meta[property="og:title"]', 'content', title, 'property', 'og:title');
     set('meta[property="og:description"]', 'content', description, 'property', 'og:description');
+    set('meta[property="og:url"]', 'content', canonicalUrl, 'property', 'og:url');
     set('meta[property="og:type"]', 'content', 'website', 'property', 'og:type');
+    set('meta[name="twitter:title"]', 'content', title, 'name', 'twitter:title');
+    set('meta[name="twitter:description"]', 'content', description, 'name', 'twitter:description');
     let link = document.head.querySelector('link[rel="canonical"]');
     if (!link) {
       link = document.createElement('link');
       link.rel = 'canonical';
       document.head.append(link);
     }
-    link.href = `${location.origin}${path}`;
+    link.href = canonicalUrl;
     const id = 'dailytools-structured-data';
     document.getElementById(id)?.remove();
     if (structuredData) {

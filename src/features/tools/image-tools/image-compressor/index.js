@@ -29,7 +29,7 @@ const FORMAT_MAP = {
   webp: { mime: 'image/webp', ext: 'webp' },
 };
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
+const API_BASE = (import.meta.env?.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 function detectInputFormat(file) {
   if (!file) return '';
   const type = String(file.type || '').toLowerCase();

@@ -3,10 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1769e0" />
+    <meta name="theme-color" content="#1155e6" />
     <title>DailyTools Hub — Free online tools for everyday tasks</title>
     <meta
       name="description"
+      content="Fast, free tools for calculations, conversions, images, text and more. Private browser-based utilities with no signup required."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="DailyTools Hub — Free online tools for everyday tasks" />
+    <meta
+      property="og:description"
+      content="Fast, free tools for calculations, conversions, images, text and more. Private browser-based utilities with no signup required."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="DailyTools Hub — Free online tools for everyday tasks" />
+    <meta
+      name="twitter:description"
       content="Fast, free tools for calculations, conversions, images, text and more. Private browser-based utilities with no signup required."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -18,7 +30,12 @@
     />
     <script>
       try {
-        if (localStorage.getItem('dt_theme') === 'dark') {
+        var mode = localStorage.getItem('dt_theme_mode');
+        var isDark =
+          mode === 'manual'
+            ? localStorage.getItem('dt_theme') === 'dark'
+            : new Date().getHours() >= 18 || new Date().getHours() < 6;
+        if (isDark) {
           document.documentElement.classList.add('dark');
         }
       } catch (e) {}
