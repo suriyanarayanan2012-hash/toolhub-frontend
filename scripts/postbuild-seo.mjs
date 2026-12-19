@@ -151,6 +151,15 @@ for (const article of articles) {
 // 5. Static info / legal pages
 const staticPages = [
   [
+    '/about',
+    'About DailyTools Hub | DailyTools Hub',
+    'Learn about DailyTools Hub — fast, free, privacy-friendly online calculators, converters, image tools, and text utilities.',
+    'about dailytools hub, free online utilities, browser-based calculators and converters',
+    'About DailyTools Hub',
+    ['Browse tools by category or search bar.', 'Run any calculator or converter directly in your browser.'],
+    [['Are all DailyTools Hub tools free?', 'Yes. Every calculator, converter, and generator works free without registration.']],
+  ],
+  [
     '/contact',
     'Contact DailyTools Hub',
     'Send a question or suggestion to the DailyTools Hub team.',
@@ -162,8 +171,8 @@ const staticPages = [
   [
     '/privacy',
     'Privacy policy | DailyTools Hub',
-    'Learn what data DailyTools Hub processes when you use its online tools.',
-    'dailytools hub privacy policy, browser-based privacy, no data upload tools',
+    'Learn how DailyTools Hub handles data, analytics, and Google AdSense cookies.',
+    'dailytools hub privacy policy, adsense cookies, browser-based privacy',
     'Privacy policy',
     ['Review how browser-based tools process data locally.', 'Contact us if you have privacy questions.'],
     [['Are my tool inputs uploaded?', 'Standard tools process inputs directly in your browser.']],

@@ -568,6 +568,7 @@ function ToolCard({ tool, compactMobile = false }) {
     return (
       <Link
         to={targetUrl}
+        title={tool.name}
         className="group relative flex h-full min-w-0 flex-col items-center justify-start gap-1.5 rounded-[14px] border border-slate-200 bg-white px-1.5 py-3 text-center shadow-soft transition duration-200 ease-out hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card active:scale-[0.98] sm:h-[120px] sm:flex-row sm:items-start sm:gap-3 sm:p-4 sm:text-left lg:h-[126px] lg:gap-3.5 lg:p-5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/50"
       >
         <span
@@ -593,6 +594,7 @@ function ToolCard({ tool, compactMobile = false }) {
   return (
     <Link
       to={targetUrl}
+      title={tool.name}
       className="group relative flex h-[116px] items-start gap-3.5 rounded-[14px] border border-slate-200 bg-white p-4 shadow-soft transition duration-200 ease-out hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card active:scale-[0.99] sm:h-[124px] sm:p-5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/50"
     >
       <span

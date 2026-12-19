@@ -56,7 +56,7 @@ export default function AdSlot({ placement = 'banner', className = '' }) {
   const meta = PLACEMENT_META[placement] || PLACEMENT_META.banner;
 
   useEffect(() => {
-    if (!live || !clientId) return;
+    if (!clientId) return;
     if (!document.querySelector('script[data-dt-adsense="true"]')) {
       const script = document.createElement('script');
       script.async = true;
@@ -65,6 +65,7 @@ export default function AdSlot({ placement = 'banner', className = '' }) {
       script.dataset.dtAdsense = 'true';
       document.head.appendChild(script);
     }
+    if (!live) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
@@ -91,6 +92,10 @@ export default function AdSlot({ placement = 'banner', className = '' }) {
         />
       </aside>
     );
+  }
+
+  if (!import.meta.env.DEV) {
+    return null;
   }
 
   return (

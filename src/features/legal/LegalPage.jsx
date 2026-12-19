@@ -2,30 +2,50 @@ import { Link, useParams } from 'react-router-dom';
 import Seo from '../../components/seo/Seo.jsx';
 
 const pages = {
-  privacy: {
-    title: 'Privacy policy',
-    keywords: 'dailytools hub privacy policy, browser-based privacy, no data upload tools',
-    description: 'Learn what data DailyTools Hub processes when you use its online tools.',
+  about: {
+    title: 'About DailyTools Hub',
+    keywords: 'about dailytools hub, free online utilities, browser-based calculators and converters',
+    description:
+      'Learn about DailyTools Hub — fast, free, privacy-friendly online calculators, converters, image tools, and text utilities.',
     sections: [
       [
-        'Tools and files',
-        'All calculators, converters, text utilities, password generation, QR generation and image processing run locally in your browser. The site does not upload your inputs or send them to third-party tool APIs.',
+        'Our mission',
+        'DailyTools Hub provides fast, clean, everyday online tools — including financial calculators, unit and currency converters, image optimizers, QR code generators, and text utilities — without forcing registrations, paywalls, or cluttered popups.',
       ],
       [
-        'Contact and feedback',
-        'If you send a message through the contact form, the message and the email address you choose to provide are stored so the site operator can review and respond. Do not include sensitive information.',
+        'Privacy-first design',
+        'Most tools run directly inside your browser so your numbers, text, passwords, and images stay on your device. Large or specialized image operations only use temporary processing when your browser does not natively support a format.',
       ],
       [
-        'Admin sessions',
-        'The separate admin app uses a short-lived, secure, HTTP-only session cookie for authorized administrators. This does not apply to public tool users.',
+        'Built for speed & accuracy',
+        'Every calculator mode is focused on real everyday tasks with transparent formulas, mobile-friendly controls, and helpful usage guides. Have a suggestion or found an issue? Reach out anytime via our Contact page.',
+      ],
+    ],
+  },
+  privacy: {
+    title: 'Privacy policy',
+    keywords: 'dailytools hub privacy policy, adsense cookies, browser-based privacy',
+    description: 'Learn how DailyTools Hub handles data, analytics, and Google AdSense cookies.',
+    sections: [
+      [
+        'Tools and local processing',
+        'Calculators, unit and temperature converters, text utilities, password generation, QR generation, and standard image processing run locally in your browser. We do not store or sell your calculator inputs or uploaded images.',
       ],
       [
-        'Advertising and analytics',
-        'The current site displays advertisement placeholders and does not load an AdSense script. Aggregate analytics APIs are available to the operator; public event tracking is not currently enabled. This policy should be updated if advertising, analytics or other third-party services are added.',
+        'Advertising and Google AdSense cookies',
+        'We partner with Google AdSense to display non-intrusive advertisements that help keep DailyTools Hub free. Third-party vendors, including Google, use cookies to serve ads based on a user’s prior visits to this website or other websites. You may opt out of personalized advertising by visiting Google Ads Settings (https://adssettings.google.com) or https://www.aboutads.info/choices/.',
+      ],
+      [
+        'Analytics',
+        'When enabled by the site operator, Google Analytics 4 (GA4) collects aggregate usage statistics (such as page views, device types, and traffic sources) to help improve our tools. This data does not identify you personally.',
+      ],
+      [
+        'Contact and feedback messages',
+        'If you send a message through the Contact form, the message and any email address you voluntarily provide are stored solely so our team can review and respond. Please do not include sensitive personal or financial information.',
       ],
       [
         'Your choices',
-        'You can use browser-based tools without an account. For questions about a contact message, use the contact form and include enough information for the operator to identify it.',
+        'You can use all DailyTools Hub utilities without creating an account, disable cookies in your browser settings, or contact us with any privacy questions via the Contact page.',
       ],
     ],
   },
@@ -78,6 +98,7 @@ export default function LegalPage() {
         <h1 className="text-[28px] font-extrabold text-slate-900 dark:text-white">Page not found</h1>
         <Link
           to="/"
+          title="Return to DailyTools Hub"
           className="mt-3 inline-block text-[14px] font-semibold text-brand-600 hover:underline dark:text-blue-400"
         >
           Return to DailyTools Hub
@@ -98,7 +119,11 @@ export default function LegalPage() {
           aria-label="Breadcrumb"
           className="mb-3 flex items-center gap-1.5 text-[12.5px] text-slate-500 dark:text-slate-400"
         >
-          <Link to="/" className="font-medium text-brand-600 hover:underline dark:text-blue-400">
+          <Link
+            to="/"
+            title="DailyTools Hub Home"
+            className="font-medium text-brand-600 hover:underline dark:text-blue-400"
+          >
             Home
           </Link>
           <span>/</span>
@@ -112,7 +137,7 @@ export default function LegalPage() {
             {page.title}
           </h1>
           <p className="mb-8 mt-1 text-[12px] text-slate-500 dark:text-slate-400">
-            Last updated December 16, 2026
+            Last updated December 20, 2026
           </p>
           <div className="space-y-6">
             {page.sections.map(([heading, text]) => (

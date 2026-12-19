@@ -87,6 +87,7 @@ export default function ToolGuideSection({
                   <Link
                     key={m.slug}
                     to={m.to}
+                    title={m.label}
                     className="flex items-center justify-between py-2.5 text-[13px] font-semibold text-slate-700 transition hover:text-brand-600 dark:text-slate-200 dark:hover:text-blue-400"
                   >
                     <span>{m.label}</span>
@@ -112,6 +113,7 @@ export default function ToolGuideSection({
                   <Link
                     key={t.slug}
                     to={`/tools/${t.slug}`}
+                    title={t.name}
                     className="flex items-center justify-between py-2.5 text-[13px] font-semibold text-slate-700 transition hover:text-brand-600 dark:text-slate-200 dark:hover:text-blue-400"
                   >
                     <span>{t.name}</span>

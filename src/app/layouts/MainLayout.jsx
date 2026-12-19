@@ -295,7 +295,8 @@ export default function MainLayout() {
             </a>
             <Link
               onClick={() => setOpen(false)}
-              to="/contact"
+              to="/about"
+              title="About DailyTools Hub"
               className="transition hover:text-brand-600 dark:hover:text-blue-400"
             >
               About
@@ -456,17 +457,40 @@ export default function MainLayout() {
               <h4 className="mb-1 text-[14px] font-extrabold text-slate-900 dark:text-white">
                 Company
               </h4>
-              <a href="/#about" className="hover:text-brand-600 dark:hover:text-blue-400">
+              <Link
+                to="/about"
+                title="About DailyTools Hub"
+                className="hover:text-brand-600 dark:hover:text-blue-400"
+              >
                 About Us
-              </a>
-              <Link to="/contact" className="hover:text-brand-600 dark:hover:text-blue-400">
+              </Link>
+              <Link
+                to="/contact"
+                title="Contact DailyTools Hub"
+                className="hover:text-brand-600 dark:hover:text-blue-400"
+              >
                 Contact Us
               </Link>
-              <Link to="/privacy" className="hover:text-brand-600 dark:hover:text-blue-400">
+              <Link
+                to="/privacy"
+                title="Privacy Policy"
+                className="hover:text-brand-600 dark:hover:text-blue-400"
+              >
                 Privacy Policy
               </Link>
-              <Link to="/terms" className="hover:text-brand-600 dark:hover:text-blue-400">
+              <Link
+                to="/terms"
+                title="Terms of Service"
+                className="hover:text-brand-600 dark:hover:text-blue-400"
+              >
                 Terms of Service
+              </Link>
+              <Link
+                to="/disclaimer"
+                title="Disclaimer"
+                className="hover:text-brand-600 dark:hover:text-blue-400"
+              >
+                Disclaimer
               </Link>
             </div>
 
