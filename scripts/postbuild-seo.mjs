@@ -34,6 +34,8 @@ routeMap.set('/', {
   title: 'DailyTools Hub — Free online tools for everyday tasks',
   description:
     'Fast, free tools for calculations, conversions, images, text and more. Private browser-based utilities with no signup required.',
+  keywords:
+    'online tools, free calculators, unit converter, image compressor, qr code generator, dailytools hub',
   h1: 'DailyTools Hub — Free Online Calculators, Converters & Utilities',
   priority: '1.0',
   changefreq: 'daily',
@@ -58,10 +60,13 @@ for (const tool of toolList) {
     path: routePath,
     title: seoContent.seoTitle,
     description: seoContent.seoDescription,
+    keywords: seoContent.keywords,
     h1: seoContent.heading,
+    shortIntro: seoContent.shortIntro,
     paragraphs: seoContent.aboutParagraphs,
     steps: seoContent.steps,
     faqs: seoContent.faqs,
+    breadcrumbs: seoContent.breadcrumbs,
     relatedModes: seoContent.relatedModes,
     priority: '0.9',
     changefreq: 'weekly',
@@ -86,10 +91,13 @@ for (const modeLink of toolModeLinks) {
     path: routePath,
     title: seoContent.seoTitle,
     description: seoContent.seoDescription,
+    keywords: seoContent.keywords,
     h1: seoContent.heading,
+    shortIntro: seoContent.shortIntro,
     paragraphs: seoContent.aboutParagraphs,
     steps: seoContent.steps,
     faqs: seoContent.faqs,
+    breadcrumbs: seoContent.breadcrumbs,
     relatedModes: seoContent.relatedModes,
     priority: '0.8',
     changefreq: 'weekly',
@@ -102,12 +110,30 @@ for (const article of articles) {
   const routePath = `/articles/${article.slug}`;
   const title = `${article.title} | DailyTools Hub`;
   const description = article.description;
+  const keywords = `${article.title.toLowerCase()}, ${article.category.toLowerCase()}, dailytools hub guide`;
   routeMap.set(routePath, {
     path: routePath,
     title,
     description,
+    keywords,
     h1: article.title,
-    paragraphs: [article.description],
+    shortIntro: article.description,
+    paragraphs: article.sections?.flatMap((s) => s.paragraphs || []) || [article.description],
+    steps: [
+      `Read the ${article.title} overview and formula breakdown.`,
+      'Try the related DailyTools Hub calculator or converter linked below.',
+    ],
+    faqs: [
+      [
+        `Are the examples in "${article.title}" free to try?`,
+        'Yes. Open any linked tool below the guide to run your own values in your browser.',
+      ],
+    ],
+    breadcrumbs: [
+      { name: 'Home', to: '/' },
+      { name: 'Guides', to: '/#guides' },
+      { name: article.title, to: routePath },
+    ],
     priority: '0.7',
     changefreq: 'monthly',
     jsonLd: {
@@ -115,6 +141,7 @@ for (const article of articles) {
       '@type': 'Article',
       headline: article.title,
       description,
+      keywords,
       dateModified: article.updated || today,
       url: `${siteOrigin}${routePath}`,
     },
@@ -123,30 +150,58 @@ for (const article of articles) {
 
 // 5. Static info / legal pages
 const staticPages = [
-  ['/contact', 'Contact Us | DailyTools Hub', 'Get in touch with the DailyTools Hub team.'],
+  [
+    '/contact',
+    'Contact DailyTools Hub',
+    'Send a question or suggestion to the DailyTools Hub team.',
+    'contact dailytools hub, tool feedback, report issue, suggest a tool',
+    'Get in touch',
+    ['Open the Contact page.', 'Enter your message and optional email address.', 'Submit feedback for review.'],
+    [['Do I need to share my email?', 'No. Your email is optional unless you want a reply.']],
+  ],
   [
     '/privacy',
-    'Privacy Policy | DailyTools Hub',
-    'How DailyTools Hub protects your privacy with browser-side tools.',
+    'Privacy policy | DailyTools Hub',
+    'Learn what data DailyTools Hub processes when you use its online tools.',
+    'dailytools hub privacy policy, browser-based privacy, no data upload tools',
+    'Privacy policy',
+    ['Review how browser-based tools process data locally.', 'Contact us if you have privacy questions.'],
+    [['Are my tool inputs uploaded?', 'Standard tools process inputs directly in your browser.']],
   ],
   [
     '/terms',
-    'Terms of Service | DailyTools Hub',
-    'Terms of service for using DailyTools Hub online tools.',
+    'Terms of use | DailyTools Hub',
+    'Terms for using DailyTools Hub online utilities.',
+    'dailytools hub terms of use, online tools terms, usage agreement',
+    'Terms of use',
+    ['Review usage terms for calculators and converters.', 'Verify critical calculations before financial or legal use.'],
+    [['Is this professional financial advice?', 'No. Results are informational estimates for everyday convenience.']],
   ],
   [
     '/disclaimer',
     'Disclaimer | DailyTools Hub',
-    'Important disclaimer regarding calculations and reference tools.',
+    'Important disclaimer regarding calculations, conversions, and reference tools.',
+    'dailytools hub disclaimer, calculator accuracy notice, financial conversion estimates',
+    'Disclaimer',
+    ['Review the accuracy notice for reference rates and formulas.', 'Confirm bank or tax values with official providers.'],
+    [['How accurate are reference rates?', 'They use standard formulas and cached market references for everyday estimates.']],
   ],
 ];
-for (const [routePath, title, description] of staticPages) {
+for (const [routePath, title, description, keywords, h1, steps, faqs] of staticPages) {
   routeMap.set(routePath, {
     path: routePath,
     title,
     description,
-    h1: title.replace(' | DailyTools Hub', ''),
+    keywords,
+    h1,
+    shortIntro: description,
     paragraphs: [description],
+    steps,
+    faqs,
+    breadcrumbs: [
+      { name: 'Home', to: '/' },
+      { name: h1, to: routePath },
+    ],
     priority: '0.4',
     changefreq: 'yearly',
   });
@@ -175,6 +230,10 @@ function injectSeoHtml(baseHtml, entry) {
   html = html.replace(
     /<meta\s+name="description"[\s\S]*?\/>/i,
     `<meta name="description" content="${escapeHtml(entry.description)}" />`,
+  );
+  html = html.replace(
+    /<meta\s+name="keywords"[\s\S]*?\/>/i,
+    `<meta name="keywords" content="${escapeHtml(entry.keywords || '')}" />`,
   );
   html = html.replace(
     /<meta\s+property="og:title"[\s\S]*?\/>/i,
@@ -206,6 +265,16 @@ function injectSeoHtml(baseHtml, entry) {
   html = html.replace('</head>', `    ${extraHead}\n  </head>`);
 
   if (entry.path !== '/' && entry.h1) {
+    const breadcrumbHtml = entry.breadcrumbs?.length
+      ? `<nav aria-label="Breadcrumb">${entry.breadcrumbs
+          .map((b, idx) =>
+            idx < entry.breadcrumbs.length - 1
+              ? `<a href="${escapeHtml(b.to)}">${escapeHtml(b.name)}</a>`
+              : `<span>${escapeHtml(b.name)}</span>`,
+          )
+          .join(' / ')}</nav>`
+      : '';
+    const introHtml = entry.shortIntro ? `<p>${escapeHtml(entry.shortIntro)}</p>` : '';
     const paragraphsHtml = (entry.paragraphs || [])
       .map((p) => `<p>${escapeHtml(p)}</p>`)
       .join('');
@@ -223,7 +292,7 @@ function injectSeoHtml(baseHtml, entry) {
           .join('')}</ul>`
       : '';
 
-    const fallbackBody = `<div id="root"><main style="max-width:760px;margin:40px auto;padding:16px;font-family:system-ui,sans-serif"><h1>${escapeHtml(entry.h1)}</h1>${paragraphsHtml}${stepsHtml}${faqsHtml}${relatedHtml}</main></div>`;
+    const fallbackBody = `<div id="root"><main style="max-width:760px;margin:40px auto;padding:16px;font-family:system-ui,sans-serif">${breadcrumbHtml}<h1>${escapeHtml(entry.h1)}</h1>${introHtml}${paragraphsHtml}${stepsHtml}${faqsHtml}${relatedHtml}</main></div>`;
     html = html.replace('<div id="root"></div>', fallbackBody);
   }
   return html;

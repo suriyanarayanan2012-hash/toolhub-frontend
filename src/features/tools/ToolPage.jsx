@@ -267,6 +267,7 @@ export default function ToolPage({
       <Seo
         title={seoContent.seoTitle}
         description={seoContent.seoDescription}
+        keywords={seoContent.keywords}
         path={`/tools/${seoContent.resolvedSlug}`}
         structuredData={seoContent.buildStructuredData(location.origin)}
       />
@@ -284,7 +285,12 @@ export default function ToolPage({
             <Home size={13} /> Home
           </Link>
           <span>/</span>
-          <span className="truncate">{tool.category}</span>
+          <a
+            href={`/#category-${tool.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+            className="truncate font-medium text-brand-600 hover:underline dark:text-blue-400"
+          >
+            {tool.category}
+          </a>
           {seoContent.isSubMode && (
             <>
               <span>/</span>
@@ -316,6 +322,9 @@ export default function ToolPage({
             <h1 className="text-[21px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
               {seoContent.heading}
             </h1>
+            <p className="mt-1 text-[13.5px] text-slate-600 dark:text-slate-300">
+              {seoContent.shortIntro}
+            </p>
           </div>
         </div>
 

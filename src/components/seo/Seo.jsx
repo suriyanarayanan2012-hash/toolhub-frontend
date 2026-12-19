@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
-export default function Seo({ title, description, path, structuredData }) {
+
+export default function Seo({ title, description, keywords, path, structuredData }) {
   useEffect(() => {
     document.title = title;
     const set = (selector, attr, value, keyName, keyValue) => {
+      if (!value) return;
       let el = document.head.querySelector(selector);
       if (!el) {
         el = document.createElement('meta');
@@ -11,14 +13,19 @@ export default function Seo({ title, description, path, structuredData }) {
       }
       el.setAttribute(attr, value);
     };
+
     const canonicalUrl = `${location.origin}${path}`;
+    const keywordsStr = Array.isArray(keywords) ? keywords.join(', ') : keywords;
+
     set('meta[name="description"]', 'content', description, 'name', 'description');
+    set('meta[name="keywords"]', 'content', keywordsStr, 'name', 'keywords');
     set('meta[property="og:title"]', 'content', title, 'property', 'og:title');
     set('meta[property="og:description"]', 'content', description, 'property', 'og:description');
     set('meta[property="og:url"]', 'content', canonicalUrl, 'property', 'og:url');
     set('meta[property="og:type"]', 'content', 'website', 'property', 'og:type');
     set('meta[name="twitter:title"]', 'content', title, 'name', 'twitter:title');
     set('meta[name="twitter:description"]', 'content', description, 'name', 'twitter:description');
+
     let link = document.head.querySelector('link[rel="canonical"]');
     if (!link) {
       link = document.createElement('link');
@@ -26,6 +33,7 @@ export default function Seo({ title, description, path, structuredData }) {
       document.head.append(link);
     }
     link.href = canonicalUrl;
+
     const id = 'dailytools-structured-data';
     document.getElementById(id)?.remove();
     if (structuredData) {
@@ -36,6 +44,6 @@ export default function Seo({ title, description, path, structuredData }) {
       document.head.append(script);
     }
     return () => document.getElementById(id)?.remove();
-  }, [title, description, path, structuredData]);
+  }, [title, description, keywords, path, structuredData]);
   return null;
 }

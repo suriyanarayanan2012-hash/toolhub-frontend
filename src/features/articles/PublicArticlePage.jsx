@@ -61,6 +61,7 @@ export default function PublicArticlePage() {
       <Seo
         title={`${content.seo?.title || content.title} | DailyTools Hub`}
         description={content.seo?.description || content.description || content.excerpt}
+        keywords={`${content.title.toLowerCase()}, ${content.category.toLowerCase()}, dailytools hub guide`}
         path={`/articles/${content.slug}`}
         structuredData={structuredData}
       />

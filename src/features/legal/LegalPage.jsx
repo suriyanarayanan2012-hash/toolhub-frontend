@@ -4,6 +4,7 @@ import Seo from '../../components/seo/Seo.jsx';
 const pages = {
   privacy: {
     title: 'Privacy policy',
+    keywords: 'dailytools hub privacy policy, browser-based privacy, no data upload tools',
     description: 'Learn what data DailyTools Hub processes when you use its online tools.',
     sections: [
       [
@@ -30,6 +31,7 @@ const pages = {
   },
   terms: {
     title: 'Terms of use',
+    keywords: 'dailytools hub terms of use, online tools terms, usage agreement',
     description: 'Terms for using DailyTools Hub online utilities.',
     sections: [
       [
@@ -47,6 +49,21 @@ const pages = {
       [
         'Availability',
         'Tools and external rate services may be unavailable or change over time. Use of the site is at your own discretion.',
+      ],
+    ],
+  },
+  disclaimer: {
+    title: 'Disclaimer',
+    keywords: 'dailytools hub disclaimer, calculator accuracy notice, financial conversion estimates',
+    description: 'Important disclaimer regarding calculations, conversions, and reference tools.',
+    sections: [
+      [
+        'Informational use only',
+        'All calculators, converters, and generators on DailyTools Hub are provided for informational and educational convenience. Results should be verified independently before making financial, legal, medical, or tax decisions.',
+      ],
+      [
+        'Reference rates and estimates',
+        'Currency rates, GST amounts, loan EMIs, and date calculations are based on standard formulas and public reference feeds and may differ from your bank, lender, or government filing values.',
       ],
     ],
   },
@@ -73,9 +90,20 @@ export default function LegalPage() {
       <Seo
         title={`${page.title} | DailyTools Hub`}
         description={page.description}
+        keywords={page.keywords}
         path={`/${slug}`}
       />
       <div className="mx-auto w-full max-w-[760px] px-4 pb-16 pt-8 sm:pt-10">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-3 flex items-center gap-1.5 text-[12.5px] text-slate-500 dark:text-slate-400"
+        >
+          <Link to="/" className="font-medium text-brand-600 hover:underline dark:text-blue-400">
+            Home
+          </Link>
+          <span>/</span>
+          <b className="font-semibold text-slate-800 dark:text-slate-200">{page.title}</b>
+        </nav>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           <div className="text-[11px] font-extrabold uppercase tracking-[1px] text-brand-600 dark:text-blue-400">
             DAILYTOOLS HUB

@@ -30,6 +30,16 @@ function formatModeHeading(label = '', parentName = '', slug = '') {
   return cleanLabel || slug.replace(/-/g, ' ');
 }
 
+function getVisibleFieldLabels(tool, modeField, modeValue) {
+  const sampleValues = modeField
+    ? { [modeField.name]: modeValue ?? modeField.default }
+    : {};
+  return (tool.fields || [])
+    .filter((f) => f.type !== 'pills' && (typeof f.visible !== 'function' || f.visible(sampleValues)))
+    .map((f) => (typeof f.label === 'function' ? f.label(sampleValues) : f.label))
+    .filter(Boolean);
+}
+
 export function getModeSeoContent({
   tool,
   modeValue,
@@ -59,6 +69,23 @@ export function getModeSeoContent({
       : formatModeHeading(activeOption?.label, tool.name, resolvedSlug)
     : tool.name;
 
+  const primaryKeyword = heading.toLowerCase();
+  const slugPhrase = resolvedSlug.replace(/-/g, ' ');
+  const fieldLabels = getVisibleFieldLabels(tool, modeField, modeValue);
+  const secondaryKeywords = [
+    ...new Set(
+      [
+        slugPhrase !== primaryKeyword ? slugPhrase : null,
+        `free ${primaryKeyword}`,
+        `${primaryKeyword} online`,
+        isSubMode ? tool.name.toLowerCase() : null,
+        tool.category.toLowerCase(),
+        ...fieldLabels.slice(0, 2).map((l) => `${l.toLowerCase()} ${primaryKeyword}`),
+      ].filter(Boolean),
+    ),
+  ];
+  const keywords = [primaryKeyword, ...secondaryKeywords].join(', ');
+
   const seoTitle =
     modeSeoTitle ||
     (isSubMode
@@ -71,31 +98,50 @@ export function getModeSeoContent({
       ? `${heading}: ${modeHint || tool.description} Free, fast, and private in your browser with instant results.`
       : tool.seo || tool.description);
 
-  const aboutHeading = `About the ${heading.toLowerCase()}`;
+  const shortIntro = isSubMode
+    ? `${heading} lets you ${modeHint ? modeHint.charAt(0).toLowerCase() + modeHint.slice(1) : tool.description.toLowerCase()} instantly in your browser.`
+    : tool.description;
+
+  const aboutHeading = `About the ${primaryKeyword}`;
 
   const aboutParagraphs = isSubMode
     ? [
-        `${heading} is a dedicated mode inside DailyTools Hub’s ${tool.name}. ${modeHint ? `${modeHint}. ` : ''}${tool.description}`,
-        `All processing happens instantaneously in your browser with no account signup required, making it easy to bookmark or share /tools/${resolvedSlug} directly.`,
+        `${heading} is a dedicated online utility inside DailyTools Hub’s ${tool.name}. ${modeHint ? `${modeHint}. ` : ''}${fieldLabels.length ? `Simply enter ${fieldLabels.slice(0, 3).join(', ')} to calculate results immediately.` : ''}`,
+        `Every calculation on /tools/${resolvedSlug} runs cleanly without signup or downloads, making ${heading} fast and private on mobile and desktop.`,
       ]
     : [tool.longDescription || tool.description];
 
   const steps = isSubMode
     ? [
-        `Open ${heading} directly at /tools/${resolvedSlug} (already set to ${activeOption?.label || heading}).`,
-        ...(tool.steps || []).slice(1),
+        `Open ${heading} at /tools/${resolvedSlug} with the ${activeOption?.label || heading} mode already active.`,
+        fieldLabels.length
+          ? `Enter your details (${fieldLabels.slice(0, 3).join(', ')}) in the input fields.`
+          : `Fill in the required fields for ${heading}.`,
+        `Select "${tool.action || 'Calculate'}" or view your live result right away, then copy or reset as needed.`,
       ]
     : tool.steps || [];
 
   const faqs = isSubMode
     ? [
         [
-          `What does the ${heading} do?`,
-          `${modeHint ? `${modeHint}. ` : ''}It lets you run ${activeOption?.label || heading} directly inside ${tool.name} without manually switching tabs or installing any software.`,
+          `How does the ${heading} work?`,
+          `${modeHint ? `${modeHint}. ` : ''}Enter ${fieldLabels.slice(0, 3).join(', ') || 'your values'} and the ${heading} computes accurate results immediately in your browser.`,
         ],
-        ...(tool.faqs || []),
+        [
+          `Is the ${heading} free to use on mobile and desktop?`,
+          `Yes. ${heading} works free on any phone, tablet, or computer with zero registration required.`,
+        ],
+        ...(tool.faqs || []).slice(0, 2),
       ]
     : tool.faqs || [];
+
+  const categorySlug = tool.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const breadcrumbs = [
+    { name: 'Home', to: '/' },
+    { name: tool.category, to: `/#category-${categorySlug}` },
+    ...(isSubMode ? [{ name: tool.name, to: `/tools/${tool.slug}` }] : []),
+    { name: heading, to: `/tools/${resolvedSlug}` },
+  ];
 
   const relatedModes = (modeField?.options || [])
     .filter((o) => o.slug && o.slug !== resolvedSlug)
@@ -106,27 +152,58 @@ export function getModeSeoContent({
       slug: o.slug,
     }));
 
-  const buildStructuredData = (origin) => ({
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: heading,
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    description: seoDescription,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: `${origin}/tools/${resolvedSlug}`,
-  });
+  const buildStructuredData = (origin) => [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: heading,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      description: seoDescription,
+      keywords,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      url: `${origin}/tools/${resolvedSlug}`,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((b, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: b.name,
+        item: `${origin}${b.to}`,
+      })),
+    },
+    ...(faqs.length
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faqs.map(([q, a]) => ({
+              '@type': 'Question',
+              name: q,
+              acceptedAnswer: { '@type': 'Answer', text: a },
+            })),
+          },
+        ]
+      : []),
+  ];
 
   return {
     resolvedSlug,
     isSubMode,
     heading,
+    primaryKeyword,
+    secondaryKeywords,
+    keywords,
     seoTitle,
     seoDescription,
+    shortIntro,
     aboutHeading,
     aboutParagraphs,
     steps,
     faqs,
+    breadcrumbs,
     relatedModes,
     buildStructuredData,
   };

@@ -213,6 +213,7 @@ export default function HomePage() {
       <Seo
         title="DailyTools Hub — Free online tools for everyday tasks"
         description="Fast, free tools for calculations, conversions, images, text and more. Private browser-based utilities with no signup required."
+        keywords="online tools, free calculators, unit converter, image compressor, qr code generator, dailytools hub"
         path="/"
       />
 
@@ -222,6 +223,9 @@ export default function HomePage() {
         id="tools"
         ref={toolsSectionRef}
       >
+        <h1 className="sr-only">
+          DailyTools Hub — Free Online Calculators, Converters, Image &amp; Text Utilities
+        </h1>
         {/* Mobile Orbital Ring around Center Search Bar (when not searching) */}
         {!query.trim() && (
           <div className={`${wrap} sm:hidden`}>
