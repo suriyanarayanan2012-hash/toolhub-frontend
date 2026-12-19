@@ -90,6 +90,7 @@ export default function App() {
                     tool={parent}
                     defaultMode={m.mode}
                     defaultFormat={m.defaultFormat}
+                    defaultValues={m.defaultValues}
                     modeSlug={m.slug}
                     modeSeoTitle={m.seoTitle}
                     modeSeoDescription={m.seoDescription}
@@ -112,6 +113,7 @@ function ToolRoute({
   tool,
   defaultMode,
   defaultFormat,
+  defaultValues,
   modeSlug,
   modeSeoTitle,
   modeSeoDescription,
@@ -139,6 +141,7 @@ function ToolRoute({
       key={tool.slug}
       defaultMode={defaultMode}
       defaultFormat={defaultFormat}
+      defaultValues={defaultValues}
       modeSlug={modeSlug}
       modeSeoTitle={modeSeoTitle}
       modeSeoDescription={modeSeoDescription}

@@ -23,7 +23,7 @@ import discount from './calculators/discount-calculator/index.js';
 import unit from './converters/unit-converter/index.js';
 import temperature from './converters/temperature-converter/index.js';
 import currency from './converters/currency-converter/index.js';
-import resizer from './image-tools/image-resizer/index.js';
+import resizer, { examPresetRoutes } from './image-tools/image-resizer/index.js';
 import compressor, { convertRoutes } from './image-tools/image-compressor/index.js';
 import words from './text-tools/word-counter/index.js';
 import cases from './text-tools/case-converter/index.js';
@@ -101,6 +101,22 @@ export const toolModeLinks = [
     icon: iconMap.compressor,
     to: `/tools/${c.slug}`,
     searchText: `${c.from} to ${c.to} ${c.slug.replace(/-/g, ' ')} image converter compress`.toLowerCase(),
+  })),
+  ...examPresetRoutes.map((p) => ({
+    key: `resizer:exam:${p.slug}`,
+    slug: p.slug,
+    parentSlug: 'image-resizer',
+    mode: 'exam_passport',
+    defaultValues: { examPreset: p.preset },
+    seoTitle: p.seoTitle,
+    seoDescription: p.seoDescription,
+    name: p.name,
+    parentName: 'Image resizer',
+    category: 'Image tools',
+    tone: 'purple',
+    icon: iconMap.resizer,
+    to: `/tools/${p.slug}`,
+    searchText: `${p.name} ${p.slug.replace(/-/g, ' ')} tnpsc ssc upsc passport pan card signature photo kb resizer`.toLowerCase(),
   })),
 ];
 export const categories = [

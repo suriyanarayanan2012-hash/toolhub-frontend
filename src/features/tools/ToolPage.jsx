@@ -26,6 +26,7 @@ export default function ToolPage({
   tool,
   defaultMode,
   defaultFormat,
+  defaultValues,
   modeSlug,
   modeSeoTitle,
   modeSeoDescription,
@@ -50,6 +51,9 @@ export default function ToolPage({
   if (defaultFormat) {
     initial.format = defaultFormat;
   }
+  if (defaultValues) {
+    Object.assign(initial, defaultValues);
+  }
 
   const hasSteps = Array.isArray(tool.stepsFlow) && tool.stepsFlow.length > 0;
   const [step, setStep] = useState(1);
@@ -70,13 +74,18 @@ export default function ToolPage({
     if (!modeField) return;
     const nextMode = defaultMode || validUrlMode || modeField.default;
     setValues((old) => {
-      const next = { ...old, [modeField.name]: nextMode };
+      const next = { ...old, [modeField.name]: nextMode, ...(defaultValues || {}) };
       if (defaultFormat) next.format = defaultFormat;
-      return old[modeField.name] === nextMode && (!defaultFormat || old.format === defaultFormat)
+      const valuesUnchanged =
+        !defaultValues ||
+        Object.entries(defaultValues).every(([k, v]) => old[k] === v);
+      return old[modeField.name] === nextMode &&
+        (!defaultFormat || old.format === defaultFormat) &&
+        valuesUnchanged
         ? old
         : next;
     });
-  }, [defaultMode, defaultFormat, validUrlMode, modeField?.name, modeField?.default]);
+  }, [defaultMode, defaultFormat, defaultValues, validUrlMode, modeField?.name, modeField?.default]);
 
   useEffect(() => {
     const el = pillsRef.current;

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { toolList } from './toolRegistry.js';
+import { toolList, toolModeLinks } from './toolRegistry.js';
+import { EXAM_PRESETS, padJpegToMinBytes } from './image-tools/image-resizer/index.js';
 const get = (key) => toolList.find((tool) => tool.key === key);
 describe('DailyTools catalog', () => {
   it('registers 15 unique tool routes', () => {
@@ -156,5 +157,27 @@ describe('DailyTools catalog', () => {
     expect(res.Result).toBe('92.00 EUR');
     const custom = get('currency').run({ amount: 10, from: 'USD', to: 'INR', customRate: 85 });
     expect(custom.Result).toBe('850.00 INR');
+  });
+  it('registers Exam & Passport presets and pads JPEG bytes safely above minimum KB', async () => {
+    expect(Object.keys(EXAM_PRESETS)).toEqual(
+      expect.arrayContaining(['tnpsc_photo', 'tnpsc_sign', 'india_passport', 'pan_photo', 'us_visa']),
+    );
+    expect(toolModeLinks.some((m) => m.slug === 'passport-photo-resizer')).toBe(true);
+    expect(toolModeLinks.some((m) => m.slug === '20kb-signature-resizer')).toBe(true);
+    expect(toolModeLinks.some((m) => m.slug === 'pan-card-photo-resizer')).toBe(true);
+
+    const tinyJpeg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x02, 0xff, 0xd9])], {
+      type: 'image/jpeg',
+    });
+    const padded = await padJpegToMinBytes(tinyJpeg, 10 * 1024, 20 * 1024);
+    expect(padded.size).toBeGreaterThanOrEqual(10 * 1024);
+    expect(padded.size).toBeLessThanOrEqual(20 * 1024);
+    const bytes = new Uint8Array(await padded.arrayBuffer());
+    expect(bytes[0]).toBe(0xff);
+    expect(bytes[1]).toBe(0xd8);
+    expect(bytes[2]).toBe(0xff);
+    expect(bytes[3]).toBe(0xfe);
+    expect(bytes[bytes.length - 2]).toBe(0xff);
+    expect(bytes[bytes.length - 1]).toBe(0xd9);
   });
 });
