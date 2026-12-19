@@ -19,6 +19,18 @@ export default function Seo({ title, description, keywords, path, structuredData
 
     set('meta[name="description"]', 'content', description, 'name', 'description');
     set('meta[name="keywords"]', 'content', keywordsStr, 'name', 'keywords');
+    set('meta[name="author"]', 'content', 'DailyTools Hub', 'name', 'author');
+    set('meta[name="publisher"]', 'content', 'DailyTools Hub', 'name', 'publisher');
+    const existingRobots = document.head.querySelector('meta[name="robots"]');
+    if (!existingRobots) {
+      set(
+        'meta[name="robots"]',
+        'content',
+        'index, follow, max-image-preview:large, max-snippet:-1',
+        'name',
+        'robots',
+      );
+    }
     set('meta[property="og:title"]', 'content', title, 'property', 'og:title');
     set('meta[property="og:description"]', 'content', description, 'property', 'og:description');
     set('meta[property="og:url"]', 'content', canonicalUrl, 'property', 'og:url');

@@ -47,6 +47,7 @@ routeMap.set('/', {
     '@type': 'WebSite',
     name: 'DailyTools Hub',
     url: `${siteOrigin}/`,
+    publisher: { '@type': 'Organization', name: 'DailyTools Hub', url: `${siteOrigin}/` },
   },
 });
 
@@ -146,6 +147,8 @@ for (const article of articles) {
       description,
       keywords,
       dateModified: article.updated || today,
+      author: { '@type': 'Organization', name: 'DailyTools Hub', url: `${siteOrigin}/` },
+      publisher: { '@type': 'Organization', name: 'DailyTools Hub', url: `${siteOrigin}/` },
       url: `${siteOrigin}${routePath}`,
     },
   });

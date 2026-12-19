@@ -162,6 +162,8 @@ export function getModeSeoContent({
       description: seoDescription,
       keywords,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@type': 'Organization', name: 'DailyTools Hub', url: origin },
+      publisher: { '@type': 'Organization', name: 'DailyTools Hub', url: origin },
       url: `${origin}/tools/${resolvedSlug}`,
     },
     {
