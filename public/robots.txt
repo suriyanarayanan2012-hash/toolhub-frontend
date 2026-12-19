@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
-Sitemap: https://dailytoolshub.example/sitemap.xml
+Sitemap: https://toolhub-frontend-sigma.vercel.app/sitemap.xml
