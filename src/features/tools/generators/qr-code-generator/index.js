@@ -17,6 +17,16 @@ const MODE_META = {
     label: 'Wi-Fi',
     hint: 'Let guests join your Wi-Fi network by scanning the QR code',
   },
+  upi: {
+    slug: 'upi-qr-code-generator',
+    label: 'UPI Pay',
+    hint: 'Generate a GPay / PhonePe / Paytm UPI Payment QR code with optional amount',
+  },
+  whatsapp: {
+    slug: 'whatsapp-qr-code-generator',
+    label: 'WhatsApp',
+    hint: 'Open a direct WhatsApp chat with an optional pre-filled message',
+  },
   text: {
     slug: 'text-qr-code-generator',
     label: 'Text',
@@ -57,6 +67,9 @@ export function buildQrPayload({
   ssid = '',
   wifiPass = '',
   wifiAuth = 'WPA',
+  upiId = '',
+  payeeName = '',
+  upiAmount = '',
   subject = '',
   body = '',
   lat = '',
@@ -90,6 +103,26 @@ export function buildQrPayload({
       const auth = wifiAuth === 'nopass' ? 'nopass' : wifiAuth || 'WPA';
       const passPart = auth === 'nopass' ? '' : `P:${escapeWifi(wifiPass)};`;
       return `WIFI:T:${auth};S:${escapeWifi(ssid.trim())};${passPart};`;
+    }
+    case 'upi': {
+      const pa = upiId.trim();
+      if (!pa || !pa.includes('@')) throw Error('Enter a valid UPI ID (e.g. name@okicici).');
+      const params = new URLSearchParams({ pa, cu: 'INR' });
+      if (payeeName.trim()) params.set('pn', payeeName.trim());
+      const amt = Number(upiAmount);
+      if (String(upiAmount).trim()) {
+        if (!(amt > 0)) throw Error('Enter a valid positive amount in INR.');
+        params.set('am', amt.toFixed(2));
+      }
+      return `upi://pay?${params.toString()}`;
+    }
+    case 'whatsapp': {
+      const digits = phone.replace(/[^0-9]/g, '');
+      if (digits.length < 8) {
+        throw Error('Enter a WhatsApp number with country code (e.g. 919876543210).');
+      }
+      const msg = body.trim();
+      return `https://wa.me/${digits}${msg ? `?text=${encodeURIComponent(msg)}` : ''}`;
     }
     case 'email': {
       if (!email.trim()) throw Error('Enter a recipient email address.');
@@ -235,11 +268,39 @@ export default {
     {
       name: 'phone',
       step: 1,
-      label: 'Phone number',
+      label: (v) => (v.mode === 'whatsapp' ? 'WhatsApp number (with country code)' : 'Phone number'),
       type: 'tel',
       placeholder: 'e.g. +91 9876543210',
       required: (v) => v.mode !== 'contact',
-      visible: (v) => v.mode === 'contact' || v.mode === 'phone' || v.mode === 'sms',
+      visible: (v) =>
+        v.mode === 'contact' || v.mode === 'phone' || v.mode === 'sms' || v.mode === 'whatsapp',
+    },
+    {
+      name: 'upiId',
+      step: 1,
+      label: 'UPI ID',
+      type: 'text',
+      placeholder: 'e.g. storename@okicici',
+      visible: (v) => v.mode === 'upi',
+    },
+    {
+      name: 'payeeName',
+      step: 1,
+      label: 'Payee / Business name',
+      type: 'text',
+      placeholder: 'e.g. Sri Murugan Stores',
+      required: false,
+      visible: (v) => v.mode === 'upi',
+    },
+    {
+      name: 'upiAmount',
+      step: 1,
+      label: 'Amount in ₹ (optional)',
+      placeholder: 'Leave blank for any amount',
+      min: 1,
+      required: false,
+      wide: true,
+      visible: (v) => v.mode === 'upi',
     },
     {
       name: 'email',
@@ -303,12 +364,17 @@ export default {
     {
       name: 'body',
       step: 1,
-      label: (v) => (v.mode === 'sms' ? 'SMS message' : 'Email message'),
+      label: (v) =>
+        v.mode === 'sms'
+          ? 'SMS message'
+          : v.mode === 'whatsapp'
+            ? 'Pre-filled message (optional)'
+            : 'Email message',
       type: 'textarea',
       wide: true,
       placeholder: 'Write your pre-filled message…',
       required: false,
-      visible: (v) => v.mode === 'email' || v.mode === 'sms',
+      visible: (v) => v.mode === 'email' || v.mode === 'sms' || v.mode === 'whatsapp',
     },
     {
       name: 'lat',

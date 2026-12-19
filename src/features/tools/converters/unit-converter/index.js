@@ -51,7 +51,7 @@ const UNIT_GROUPS = {
   area: {
     label: 'Area',
     slug: 'area-converter',
-    hint: 'mm², cm², m², km², hectare, acre, square feet',
+    hint: 'mm², cm², m², km², hectare, acre, square feet, cent, ground, square yard',
     defaults: ['m²', 'square feet'],
     units: {
       'mm²': 0.000001,
@@ -61,6 +61,9 @@ const UNIT_GROUPS = {
       hectare: 10000,
       acre: 4046.8564224,
       'square feet': 0.09290304,
+      cent: 40.468564224,
+      ground: 222.967296,
+      'square yard': 0.83612736,
     },
   },
   speed: {
@@ -290,6 +293,45 @@ function findUnitGroup(unitKey) {
 function formatNumber(n) {
   return n.toLocaleString(undefined, { maximumFractionDigits: 6 });
 }
+
+export const landUnitRoutes = [
+  {
+    slug: 'sqft-to-cent-converter',
+    mode: 'area',
+    name: 'Square Feet to Cent Converter',
+    defaultValues: { from: 'square feet', to: 'cent' },
+    seoTitle: 'Square Feet to Cent Converter (Sq Ft to Cent Calculator) | DailyTools Hub',
+    seoDescription:
+      'Convert Square Feet (sq ft) to Cent accurately (1 Cent = 435.6 sq ft) for land and plot area calculations.',
+  },
+  {
+    slug: 'cent-to-sqft-converter',
+    mode: 'area',
+    name: 'Cent to Square Feet Converter',
+    defaultValues: { from: 'cent', to: 'square feet' },
+    seoTitle: 'Cent to Square Feet Converter (1 Cent = 435.6 Sq Ft) | DailyTools Hub',
+    seoDescription:
+      'Convert land measurements from Cent to Square Feet (sq ft) instantly in your browser.',
+  },
+  {
+    slug: 'acre-to-cent-converter',
+    mode: 'area',
+    name: 'Acre to Cent Converter',
+    defaultValues: { from: 'acre', to: 'cent' },
+    seoTitle: 'Acre to Cent Converter (1 Acre = 100 Cents) | DailyTools Hub',
+    seoDescription:
+      'Convert land area from Acre to Cent accurately (1 Acre = 100 Cents) for agricultural and real estate plots.',
+  },
+  {
+    slug: 'sqft-to-ground-converter',
+    mode: 'area',
+    name: 'Square Feet to Ground Converter',
+    defaultValues: { from: 'square feet', to: 'ground' },
+    seoTitle: 'Square Feet to Ground Converter (1 Ground = 2,400 Sq Ft) | DailyTools Hub',
+    seoDescription:
+      'Convert Square Feet to Ground (Tamil Nadu standard: 1 Ground = 2,400 sq ft) instantly.',
+  },
+];
 
 export default {
   key: 'unit',

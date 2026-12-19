@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { toolList, toolModeLinks } from './toolRegistry.js';
 import { EXAM_PRESETS, padJpegToMinBytes } from './image-tools/image-resizer/index.js';
+import { buildQrPayload } from './generators/qr-code-generator/index.js';
 const get = (key) => toolList.find((tool) => tool.key === key);
 describe('DailyTools catalog', () => {
   it('registers 15 unique tool routes', () => {
@@ -179,5 +180,36 @@ describe('DailyTools catalog', () => {
     expect(bytes[3]).toBe(0xfe);
     expect(bytes[bytes.length - 2]).toBe(0xff);
     expect(bytes[bytes.length - 1]).toBe(0xd9);
+  });
+  it('supports Indian land units (cent, ground) and UPI/WhatsApp QR payloads', () => {
+    expect(get('unit').run({ value: 435.6, from: 'square feet', to: 'cent' })).toBe('1 cent');
+    expect(get('unit').run({ value: 2400, from: 'square feet', to: 'ground' })).toBe('1 ground');
+    expect(get('unit').run({ value: 1, from: 'acre', to: 'cent' })).toBe('100 cent');
+
+    const upi = buildQrPayload({
+      mode: 'upi',
+      upiId: 'shop@okicici',
+      payeeName: 'Murugan Store',
+      upiAmount: '250',
+    });
+    expect(upi).toContain('upi://pay?');
+    expect(upi).toContain('pa=shop%40okicici');
+    expect(upi).toContain('am=250.00');
+    expect(upi).toContain('cu=INR');
+
+    const wa = buildQrPayload({ mode: 'whatsapp', phone: '+91 9876543210', body: 'Hello' });
+    expect(wa).toBe('https://wa.me/919876543210?text=Hello');
+
+    for (const slug of [
+      'home-loan-emi-calculator',
+      'sqft-to-cent-converter',
+      'upi-qr-code-generator',
+      'whatsapp-qr-code-generator',
+      'usd-to-inr-converter',
+      'gold-gst-calculator',
+      'govt-exam-age-calculator',
+    ]) {
+      expect(toolModeLinks.some((m) => m.slug === slug)).toBe(true);
+    }
   });
 });

@@ -48,6 +48,45 @@ function parseTargets(raw, fallbackList) {
   return list.length ? [...new Set(list)] : fallbackList;
 }
 
+export const currencyPairRoutes = [
+  {
+    slug: 'usd-to-inr-converter',
+    mode: 'standard',
+    name: 'USD to INR Converter',
+    defaultValues: { from: 'USD', to: 'INR' },
+    seoTitle: 'USD to INR Converter (Live Dollar to Rupee Rate) | DailyTools Hub',
+    seoDescription:
+      'Convert US Dollars (USD) to Indian Rupees (INR) instantly using cached live rates or custom bank quotes.',
+  },
+  {
+    slug: 'aed-to-inr-converter',
+    mode: 'standard',
+    name: 'AED to INR Converter',
+    defaultValues: { from: 'AED', to: 'INR' },
+    seoTitle: 'AED to INR Converter (UAE Dirham to Rupee Rate) | DailyTools Hub',
+    seoDescription:
+      'Convert UAE Dirhams (AED) to Indian Rupees (INR) quickly with live cached exchange rates.',
+  },
+  {
+    slug: 'gbp-to-inr-converter',
+    mode: 'standard',
+    name: 'GBP to INR Converter',
+    defaultValues: { from: 'GBP', to: 'INR' },
+    seoTitle: 'GBP to INR Converter (British Pound to Rupee Rate) | DailyTools Hub',
+    seoDescription:
+      'Convert British Pounds (GBP) to Indian Rupees (INR) accurately in your browser.',
+  },
+  {
+    slug: 'eur-to-inr-converter',
+    mode: 'standard',
+    name: 'EUR to INR Converter',
+    defaultValues: { from: 'EUR', to: 'INR' },
+    seoTitle: 'EUR to INR Converter (Euro to Indian Rupee Rate) | DailyTools Hub',
+    seoDescription:
+      'Convert Euros (EUR) to Indian Rupees (INR) instantly with live cached mid-market rates.',
+  },
+];
+
 export default {
   key: 'currency',
   slug: 'currency-converter',

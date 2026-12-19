@@ -74,12 +74,17 @@ export default function ToolPage({
     if (!modeField) return;
     const nextMode = defaultMode || validUrlMode || modeField.default;
     setValues((old) => {
-      const next = { ...old, [modeField.name]: nextMode, ...(defaultValues || {}) };
+      const modeChanged = old[modeField.name] !== nextMode;
+      const next = { ...old, [modeField.name]: nextMode };
+      if (modeChanged && typeof tool.onModeChange === 'function') {
+        Object.assign(next, tool.onModeChange(nextMode, next));
+      }
+      if (defaultValues) Object.assign(next, defaultValues);
       if (defaultFormat) next.format = defaultFormat;
       const valuesUnchanged =
         !defaultValues ||
         Object.entries(defaultValues).every(([k, v]) => old[k] === v);
-      return old[modeField.name] === nextMode &&
+      return !modeChanged &&
         (!defaultFormat || old.format === defaultFormat) &&
         valuesUnchanged
         ? old

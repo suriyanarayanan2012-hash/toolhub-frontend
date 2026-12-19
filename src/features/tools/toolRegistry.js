@@ -16,15 +16,15 @@ import {
   CalendarDays,
 } from 'lucide-react';
 import percentage from './calculators/percentage-calculator/index.js';
-import age from './calculators/age-calculator/index.js';
-import emi from './calculators/emi-calculator/index.js';
-import gst from './calculators/gst-calculator/index.js';
+import emi, { emiPresetRoutes } from './calculators/emi-calculator/index.js';
+import gst, { gstPresetRoutes } from './calculators/gst-calculator/index.js';
 import discount from './calculators/discount-calculator/index.js';
-import unit from './converters/unit-converter/index.js';
+import unit, { landUnitRoutes } from './converters/unit-converter/index.js';
 import temperature from './converters/temperature-converter/index.js';
-import currency from './converters/currency-converter/index.js';
+import currency, { currencyPairRoutes } from './converters/currency-converter/index.js';
 import resizer, { examPresetRoutes } from './image-tools/image-resizer/index.js';
 import compressor, { convertRoutes } from './image-tools/image-compressor/index.js';
+import age, { agePresetRoutes } from './calculators/age-calculator/index.js';
 import words from './text-tools/word-counter/index.js';
 import cases from './text-tools/case-converter/index.js';
 import qr from './generators/qr-code-generator/index.js';
@@ -65,6 +65,26 @@ const iconMap = {
   dateDifference: CalendarDays,
 };
 export const toolList = entries.map((tool) => ({ ...tool, icon: iconMap[tool.key] }));
+function mapPresetRoutes(routes, parentTool, keyPrefix) {
+  return routes.map((r) => ({
+    key: `${keyPrefix}:${r.slug}`,
+    slug: r.slug,
+    parentSlug: parentTool.slug,
+    mode: r.mode,
+    defaultValues: r.defaultValues,
+    defaultFormat: r.format,
+    seoTitle: r.seoTitle,
+    seoDescription: r.seoDescription,
+    name: r.name,
+    parentName: parentTool.name,
+    category: parentTool.category,
+    tone: parentTool.tone,
+    icon: iconMap[parentTool.key],
+    to: `/tools/${r.slug}`,
+    searchText: `${r.name} ${r.slug.replace(/-/g, ' ')} ${parentTool.name} ${parentTool.category}`.toLowerCase(),
+  }));
+}
+
 export const toolModeLinks = [
   ...toolList.flatMap((tool) => {
     const modeField = tool.fields.find((f) => f.type === 'pills');
@@ -86,38 +106,25 @@ export const toolModeLinks = [
       };
     });
   }),
-  ...convertRoutes.map((c) => ({
-    key: `compressor:convert:${c.slug}`,
-    slug: c.slug,
-    parentSlug: 'image-compressor',
-    mode: 'convert',
-    defaultFormat: c.format,
-    seoTitle: `${c.from} to ${c.to} Converter | DailyTools Hub`,
-    seoDescription: `Convert ${c.from} images to ${c.to} online for free in your browser. Fast, private compression and format conversion with instant download.`,
-    name: `${c.from} to ${c.to}`,
-    parentName: 'Image compressor',
-    category: 'Image tools',
-    tone: 'blue',
-    icon: iconMap.compressor,
-    to: `/tools/${c.slug}`,
-    searchText: `${c.from} to ${c.to} ${c.slug.replace(/-/g, ' ')} image converter compress`.toLowerCase(),
-  })),
-  ...examPresetRoutes.map((p) => ({
-    key: `resizer:exam:${p.slug}`,
-    slug: p.slug,
-    parentSlug: 'image-resizer',
-    mode: 'exam_passport',
-    defaultValues: { examPreset: p.preset },
-    seoTitle: p.seoTitle,
-    seoDescription: p.seoDescription,
-    name: p.name,
-    parentName: 'Image resizer',
-    category: 'Image tools',
-    tone: 'purple',
-    icon: iconMap.resizer,
-    to: `/tools/${p.slug}`,
-    searchText: `${p.name} ${p.slug.replace(/-/g, ' ')} tnpsc ssc upsc passport pan card signature photo kb resizer`.toLowerCase(),
-  })),
+  ...mapPresetRoutes(
+    convertRoutes.map((c) => ({
+      slug: c.slug,
+      mode: 'convert',
+      format: c.format,
+      defaultValues: { format: c.format },
+      name: `${c.from} to ${c.to}`,
+      seoTitle: `${c.from} to ${c.to} Converter | DailyTools Hub`,
+      seoDescription: `Convert ${c.from} images to ${c.to} online for free in your browser. Fast, private compression and format conversion with instant download.`,
+    })),
+    compressor,
+    'compressor:convert',
+  ),
+  ...mapPresetRoutes(examPresetRoutes.map((p) => ({ ...p, mode: 'exam_passport', defaultValues: { examPreset: p.preset } })), resizer, 'resizer:exam'),
+  ...mapPresetRoutes(emiPresetRoutes, emi, 'emi:preset'),
+  ...mapPresetRoutes(landUnitRoutes, unit, 'unit:land'),
+  ...mapPresetRoutes(currencyPairRoutes, currency, 'currency:pair'),
+  ...mapPresetRoutes(agePresetRoutes, age, 'age:preset'),
+  ...mapPresetRoutes(gstPresetRoutes, gst, 'gst:preset'),
 ];
 export const categories = [
   { name: 'Calculators', slug: 'calculators', count: 5 },

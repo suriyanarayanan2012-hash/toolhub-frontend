@@ -85,6 +85,45 @@ function simulatePayoff(p, r, monthlyPay) {
   return { months, totalInterest };
 }
 
+export const emiPresetRoutes = [
+  {
+    slug: 'home-loan-emi-calculator',
+    mode: 'emi',
+    name: 'Home Loan EMI Calculator',
+    defaultValues: { principal: '4000000', rate: '8.7', years: '20' },
+    seoTitle: 'Home Loan EMI Calculator (Monthly Installment & Interest) | DailyTools Hub',
+    seoDescription:
+      'Calculate monthly Home Loan EMI, total interest payable, and principal breakdown cleanly in your browser.',
+  },
+  {
+    slug: 'car-loan-emi-calculator',
+    mode: 'emi',
+    name: 'Car Loan EMI Calculator',
+    defaultValues: { principal: '1000000', rate: '9.2', years: '5' },
+    seoTitle: 'Car Loan EMI Calculator (Auto Loan Monthly EMI) | DailyTools Hub',
+    seoDescription:
+      'Estimate monthly Car Loan EMI, total interest cost, and full auto loan repayment schedule instantly.',
+  },
+  {
+    slug: 'personal-loan-emi-calculator',
+    mode: 'emi',
+    name: 'Personal Loan EMI Calculator',
+    defaultValues: { principal: '500000', rate: '12', years: '3' },
+    seoTitle: 'Personal Loan EMI Calculator (Quick EMI & Interest Check) | DailyTools Hub',
+    seoDescription:
+      'Calculate Personal Loan monthly EMI and total interest cost across any tenure and bank interest rate.',
+  },
+  {
+    slug: 'education-loan-emi-calculator',
+    mode: 'emi',
+    name: 'Education Loan EMI Calculator',
+    defaultValues: { principal: '1000000', rate: '10', years: '7' },
+    seoTitle: 'Education Loan EMI Calculator (Student Loan Repayment) | DailyTools Hub',
+    seoDescription:
+      'Estimate monthly Education Loan EMI and total interest cost for higher studies in India or abroad.',
+  },
+];
+
 export default {
   key: 'emi',
   slug: 'emi-calculator',
