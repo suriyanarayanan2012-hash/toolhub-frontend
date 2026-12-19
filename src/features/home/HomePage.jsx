@@ -219,7 +219,7 @@ export default function HomePage() {
 
       {/* HERO: CENTERED SEARCH + POPULAR TOOLS */}
       <section
-        className="dt-hero-bg w-full pb-6 pt-5 sm:pb-8 sm:pt-8"
+        className="dt-hero-bg w-full scroll-mt-[72px] pb-6 pt-5 sm:pb-8 sm:pt-8 md:scroll-mt-[84px]"
         id="tools"
         ref={toolsSectionRef}
       >
@@ -438,7 +438,7 @@ export default function HomePage() {
         {/* BROWSE BY CATEGORY */}
         <Reveal
           as="section"
-          className={`${wrap} order-3 pb-2 pt-7 sm:pb-3 md:order-2 md:pt-12`}
+          className={`${wrap} order-3 scroll-mt-[72px] pb-2 pt-7 sm:pb-3 md:order-2 md:scroll-mt-[84px] md:pt-12`}
           id="categories"
           delay={40}
         >
@@ -515,7 +515,11 @@ export default function HomePage() {
       </Reveal>
 
       {/* FULL DIRECTORY */}
-      <Reveal as="section" className={`${wrap} order-2 pb-14 pt-8 md:order-5 md:pt-12`} id="directory">
+      <Reveal
+        as="section"
+        className={`${wrap} order-2 scroll-mt-[72px] pb-14 pt-8 md:order-5 md:scroll-mt-[84px] md:pt-12`}
+        id="directory"
+      >
         <div className="mb-5 flex items-center gap-3">
           <span className="text-brand-600 dark:text-blue-400" aria-hidden="true">
             <Wrench size={21} />

@@ -102,6 +102,15 @@ export default function MainLayout() {
     } else {
       setActiveTab('home');
     }
+
+    if (location.hash) {
+      const targetId = location.hash.slice(1);
+      requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
