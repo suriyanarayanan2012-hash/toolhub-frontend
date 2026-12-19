@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toolList, toolModeLinks } from '../src/features/tools/toolRegistry.js';
+import { getModeSeoContent } from '../src/features/tools/seo/modeSeoContent.js';
 import { articles } from '../src/features/articles/articles.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,10 +26,6 @@ function escapeHtml(str = '') {
     .replace(/"/g, '&quot;');
 }
 
-function escapeXml(str = '') {
-  return escapeHtml(str);
-}
-
 const routeMap = new Map();
 
 // 1. Homepage
@@ -50,27 +47,25 @@ routeMap.set('/', {
 
 // 2. Main tool routes
 for (const tool of toolList) {
+  const modeField = tool.fields?.find((f) => f.type === 'pills');
+  const seoContent = getModeSeoContent({
+    tool,
+    modeValue: modeField?.default,
+    currentSlug: tool.slug,
+  });
   const routePath = `/tools/${tool.slug}`;
-  const title = `${tool.name} — Free Online Tool | DailyTools Hub`;
-  const description = tool.seo || tool.description;
   routeMap.set(routePath, {
     path: routePath,
-    title,
-    description,
-    h1: tool.name,
-    bodyText: tool.longDescription || tool.description,
+    title: seoContent.seoTitle,
+    description: seoContent.seoDescription,
+    h1: seoContent.heading,
+    paragraphs: seoContent.aboutParagraphs,
+    steps: seoContent.steps,
+    faqs: seoContent.faqs,
+    relatedModes: seoContent.relatedModes,
     priority: '0.9',
     changefreq: 'weekly',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: tool.name,
-      applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Any',
-      description,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      url: `${siteOrigin}${routePath}`,
-    },
+    jsonLd: seoContent.buildStructuredData(siteOrigin),
   });
 }
 
@@ -79,28 +74,26 @@ for (const modeLink of toolModeLinks) {
   const routePath = `/tools/${modeLink.slug}`;
   if (routeMap.has(routePath)) continue;
   const parent = toolList.find((t) => t.slug === modeLink.parentSlug);
-  const title = modeLink.seoTitle || `${modeLink.name} — ${modeLink.parentName} | DailyTools Hub`;
-  const description =
-    modeLink.seoDescription ||
-    `${modeLink.name} in DailyTools Hub ${modeLink.parentName}. ${parent?.description || ''}`.trim();
+  if (!parent) continue;
+  const seoContent = getModeSeoContent({
+    tool: parent,
+    modeValue: modeLink.mode,
+    currentSlug: modeLink.slug,
+    modeSeoTitle: modeLink.seoTitle,
+    modeSeoDescription: modeLink.seoDescription,
+  });
   routeMap.set(routePath, {
     path: routePath,
-    title,
-    description,
-    h1: `${modeLink.name} (${modeLink.parentName})`,
-    bodyText: description,
+    title: seoContent.seoTitle,
+    description: seoContent.seoDescription,
+    h1: seoContent.heading,
+    paragraphs: seoContent.aboutParagraphs,
+    steps: seoContent.steps,
+    faqs: seoContent.faqs,
+    relatedModes: seoContent.relatedModes,
     priority: '0.8',
     changefreq: 'weekly',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: `${modeLink.name} — ${modeLink.parentName}`,
-      applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Any',
-      description,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      url: `${siteOrigin}${routePath}`,
-    },
+    jsonLd: seoContent.buildStructuredData(siteOrigin),
   });
 }
 
@@ -114,7 +107,7 @@ for (const article of articles) {
     title,
     description,
     h1: article.title,
-    bodyText: article.description,
+    paragraphs: [article.description],
     priority: '0.7',
     changefreq: 'monthly',
     jsonLd: {
@@ -131,9 +124,21 @@ for (const article of articles) {
 // 5. Static info / legal pages
 const staticPages = [
   ['/contact', 'Contact Us | DailyTools Hub', 'Get in touch with the DailyTools Hub team.'],
-  ['/privacy', 'Privacy Policy | DailyTools Hub', 'How DailyTools Hub protects your privacy with browser-side tools.'],
-  ['/terms', 'Terms of Service | DailyTools Hub', 'Terms of service for using DailyTools Hub online tools.'],
-  ['/disclaimer', 'Disclaimer | DailyTools Hub', 'Important disclaimer regarding calculations and reference tools.'],
+  [
+    '/privacy',
+    'Privacy Policy | DailyTools Hub',
+    'How DailyTools Hub protects your privacy with browser-side tools.',
+  ],
+  [
+    '/terms',
+    'Terms of Service | DailyTools Hub',
+    'Terms of service for using DailyTools Hub online tools.',
+  ],
+  [
+    '/disclaimer',
+    'Disclaimer | DailyTools Hub',
+    'Important disclaimer regarding calculations and reference tools.',
+  ],
 ];
 for (const [routePath, title, description] of staticPages) {
   routeMap.set(routePath, {
@@ -141,7 +146,7 @@ for (const [routePath, title, description] of staticPages) {
     title,
     description,
     h1: title.replace(' | DailyTools Hub', ''),
-    bodyText: description,
+    paragraphs: [description],
     priority: '0.4',
     changefreq: 'yearly',
   });
@@ -151,13 +156,10 @@ for (const [routePath, title, description] of staticPages) {
 const sitemapUrls = [...routeMap.values()]
   .map(
     (entry) =>
-      `<url><loc>${escapeXml(`${siteOrigin}${entry.path}`)}</loc><lastmod>${today}</lastmod><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`,
+      `<url><loc>${escapeHtml(`${siteOrigin}${entry.path}`)}</loc><lastmod>${today}</lastmod><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`,
   )
   .join('');
-const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap.9">${sitemapUrls}</urlset>\n`.replace(
-  'schemas/sitemap.9',
-  'schemas/sitemap/0.9',
-);
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapUrls}</urlset>\n`;
 
 await writeFile(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
 await writeFile(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
@@ -204,7 +206,24 @@ function injectSeoHtml(baseHtml, entry) {
   html = html.replace('</head>', `    ${extraHead}\n  </head>`);
 
   if (entry.path !== '/' && entry.h1) {
-    const fallbackBody = `<div id="root"><main style="max-width:760px;margin:40px auto;padding:16px;font-family:system-ui,sans-serif"><h1>${escapeHtml(entry.h1)}</h1><p>${escapeHtml(entry.bodyText || entry.description)}</p></main></div>`;
+    const paragraphsHtml = (entry.paragraphs || [])
+      .map((p) => `<p>${escapeHtml(p)}</p>`)
+      .join('');
+    const stepsHtml = entry.steps?.length
+      ? `<h2>How to use</h2><ol>${entry.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>`
+      : '';
+    const faqsHtml = entry.faqs?.length
+      ? `<h2>Frequently asked questions</h2>${entry.faqs
+          .map(([q, a]) => `<h3>${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p>`)
+          .join('')}`
+      : '';
+    const relatedHtml = entry.relatedModes?.length
+      ? `<h2>Related modes</h2><ul>${entry.relatedModes
+          .map((m) => `<li><a href="${escapeHtml(m.to)}">${escapeHtml(m.label)}</a></li>`)
+          .join('')}</ul>`
+      : '';
+
+    const fallbackBody = `<div id="root"><main style="max-width:760px;margin:40px auto;padding:16px;font-family:system-ui,sans-serif"><h1>${escapeHtml(entry.h1)}</h1>${paragraphsHtml}${stepsHtml}${faqsHtml}${relatedHtml}</main></div>`;
     html = html.replace('<div id="root"></div>', fallbackBody);
   }
   return html;
@@ -227,5 +246,5 @@ for (const entry of routeMap.values()) {
 }
 
 console.log(
-  `postbuild-seo: generated sitemap.xml (${routeMap.size} URLs) and pre-rendered ${renderedCount} HTML routes for ${siteOrigin}`,
+  `postbuild-seo: generated sitemap.xml (${routeMap.size} URLs) and pre-rendered ${renderedCount} rich HTML routes for ${siteOrigin}`,
 );

@@ -6,15 +6,14 @@ import {
   Copy,
   RotateCcw,
   Download,
-  ChevronDown,
   Home,
   Sparkles,
   Calendar,
 } from 'lucide-react';
 import Seo from '../../components/seo/Seo.jsx';
-import AdSlot from '../../components/ads/AdSlot.jsx';
-import Reveal from '../../components/motion/Reveal.jsx';
 import { toolList } from './toolRegistry.js';
+import ToolGuideSection from './components/ToolGuideSection.jsx';
+import { getModeSeoContent } from './seo/modeSeoContent.js';
 import { apiRequest } from '../../services/api/client.js';
 import {
   setHistoricalCurrencyRates,
@@ -261,35 +260,24 @@ export default function ToolPage({
     }
   }
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: tool.name,
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    description: tool.seo,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: `${location.origin}/tools/${tool.slug}`,
-  };
-
-  const activeOption = modeField?.options.find(
-    (o) => o.value === (values[modeField.name] ?? modeField.default),
-  );
+  const modeValue = modeField ? (values[modeField.name] ?? modeField.default) : undefined;
+  const activeOption = modeField?.options.find((o) => o.value === modeValue);
   const currentSlug = modeSlug || activeOption?.slug || tool.slug;
-  const isSubModeRoute = currentSlug !== tool.slug;
-  const seoTitle =
-    modeSeoTitle ||
-    (isSubModeRoute && activeOption?.label
-      ? `${activeOption.label} — ${tool.name} | DailyTools Hub`
-      : `${tool.name} | DailyTools Hub`);
-  const seoDescription = modeSeoDescription || tool.seo;
+  const seoContent = getModeSeoContent({
+    tool,
+    modeValue,
+    currentSlug,
+    modeSeoTitle,
+    modeSeoDescription,
+  });
+  const jsonLd = seoContent.buildStructuredData(location.origin);
 
   return (
     <>
       <Seo
-        title={seoTitle}
-        description={seoDescription}
-        path={`/tools/${currentSlug}`}
+        title={seoContent.seoTitle}
+        description={seoContent.seoDescription}
+        path={`/tools/${seoContent.resolvedSlug}`}
         structuredData={jsonLd}
       />
 
@@ -304,8 +292,21 @@ export default function ToolPage({
           </Link>
           <span>/</span>
           <span className="truncate">{tool.category}</span>
+          {seoContent.isSubMode && (
+            <>
+              <span>/</span>
+              <Link
+                to={`/tools/${tool.slug}`}
+                className="truncate font-medium text-brand-600 hover:underline dark:text-blue-400"
+              >
+                {tool.name}
+              </Link>
+            </>
+          )}
           <span>/</span>
-          <b className="truncate font-semibold text-slate-800 dark:text-slate-200">{tool.name}</b>
+          <b className="truncate font-semibold text-slate-800 dark:text-slate-200">
+            {seoContent.heading}
+          </b>
         </nav>
 
         {/* Tool Header — moved into mobile navbar on small screens, visible on md+ */}
@@ -320,7 +321,7 @@ export default function ToolPage({
               {tool.category}
             </span>
             <h1 className="text-[21px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
-              {tool.name}
+              {seoContent.heading}
             </h1>
           </div>
         </div>
@@ -859,85 +860,13 @@ export default function ToolPage({
           </p>
         )}
 
-        {/* High-viewability AdSense slot placed AFTER the interactive tool */}
-        <Reveal className="mt-6">
-          <AdSlot placement="result" />
-        </Reveal>
-
-        {/* Guide content + Sticky sidebar ad & cross-links */}
-        <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-[1fr_290px]">
-          <Reveal as="article" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-[19px] font-extrabold text-slate-900 dark:text-white">
-              About the {tool.name.toLowerCase()}
-            </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
-              {tool.longDescription}
-            </p>
-            <h3 className="mt-5 text-[15.5px] font-bold text-slate-900 dark:text-white">
-              How to use this tool
-            </h3>
-            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-slate-600 dark:text-slate-300">
-              {tool.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <h3 className="mt-5 text-[15.5px] font-bold text-slate-900 dark:text-white">
-              Frequently asked questions
-            </h3>
-            <div className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
-              {tool.faqs.map(([q, a], i) => (
-                <div key={q} className="py-2.5">
-                  <button
-                    type="button"
-                    aria-expanded={faq === i}
-                    onClick={() => setFaq(faq === i ? null : i)}
-                    className="flex w-full items-center justify-between gap-2 text-left text-[13.5px] font-bold text-slate-800 dark:text-slate-100"
-                  >
-                    <span>{q}</span>
-                    <ChevronDown
-                      size={16}
-                      className={`shrink-0 transition ${faq === i ? 'rotate-180 text-brand-600' : 'text-slate-400'}`}
-                    />
-                  </button>
-                  {faq === i && (
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
-                      {a}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal as="aside" delay={80} className="flex flex-col gap-4">
-            <div className="md:sticky md:top-[84px]">
-              <AdSlot placement="sidebar" />
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900">
-              <h3 className="mb-2.5 text-[14.5px] font-extrabold text-slate-900 dark:text-white">
-                Popular tools to try next
-              </h3>
-              <div className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
-                {toolList
-                  .filter((t) => t.slug !== tool.slug)
-                  .sort((a, b) =>
-                    a.category === tool.category ? -1 : b.category === tool.category ? 1 : 0,
-                  )
-                  .slice(0, 5)
-                  .map((t) => (
-                    <Link
-                      key={t.slug}
-                      to={`/tools/${t.slug}`}
-                      className="flex items-center justify-between py-2.5 text-[13px] font-semibold text-slate-700 transition hover:text-brand-600 dark:text-slate-200 dark:hover:text-blue-400"
-                    >
-                      <span>{t.name}</span>
-                      <ArrowRight size={14} />
-                    </Link>
-                  ))}
-              </div>
-            </div>
-          </Reveal>
-        </div>
+        <ToolGuideSection
+          tool={tool}
+          seoContent={seoContent}
+          toolList={toolList}
+          faq={faq}
+          setFaq={setFaq}
+        />
       </div>
     </>
   );
