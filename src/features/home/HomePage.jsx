@@ -225,16 +225,16 @@ export default function HomePage() {
         {/* Mobile Orbital Ring around Center Search Bar (when not searching) */}
         {!query.trim() && (
           <div className={`${wrap} sm:hidden`}>
-            <div className="dt-orbit-wrap relative mx-auto flex h-[360px] w-full max-w-[360px] items-center justify-center overflow-hidden">
+            <div className="dt-orbit-wrap relative mx-auto flex h-[380px] w-full max-w-[370px] items-center justify-center overflow-hidden">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute h-[272px] w-[272px] rounded-full border border-dashed border-brand-200/70 dark:border-blue-500/20"
+                className="pointer-events-none absolute h-[288px] w-[288px] rounded-full border border-dashed border-brand-200/70 dark:border-blue-400/25"
               />
               <div className="dt-orbit-ring absolute inset-0">
                 {availableTools.slice(0, 12).map((tool, i, arr) => {
                   const Icon = tool.icon;
                   const angle = (i / arr.length) * Math.PI * 2 - Math.PI / 2;
-                  const radius = 136;
+                  const radius = 144;
                   const x = Math.cos(angle) * radius;
                   const y = Math.sin(angle) * radius;
                   const ORBIT_LABELS = {
@@ -270,14 +270,14 @@ export default function HomePage() {
                       <Link
                         to={tool.to || `/tools/${tool.slug}`}
                         title={tool.name}
-                        className="dt-orbit-item flex h-[58px] w-[60px] flex-col items-center justify-center gap-1 rounded-2xl border border-slate-200/90 bg-white/95 px-1 shadow-soft transition active:scale-95 dark:border-slate-700 dark:bg-slate-800/95"
+                        className="dt-orbit-item flex h-[64px] w-[66px] flex-col items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white px-1.5 shadow-md transition active:scale-95 dark:border-slate-500/80 dark:bg-slate-800 dark:shadow-[0_8px_20px_rgba(0,0,0,0.45)]"
                       >
                         <span
-                          className={`grid h-6 w-6 place-items-center rounded-md ${TONE_CLASSES[tool.tone] || TONE_CLASSES.blue}`}
+                          className={`grid h-7 w-7 place-items-center rounded-lg ${TONE_CLASSES[tool.tone] || TONE_CLASSES.blue}`}
                         >
-                          <Icon size={13} strokeWidth={2.2} />
+                          <Icon size={16} strokeWidth={2.2} />
                         </span>
-                        <span className="max-w-full truncate text-[9px] font-bold leading-[1.15] text-slate-800 dark:text-slate-100">
+                        <span className="max-w-full truncate text-[10px] font-bold leading-[1.15] text-slate-900 dark:text-white">
                           {shortName}
                         </span>
                       </Link>
