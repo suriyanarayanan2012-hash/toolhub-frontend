@@ -1,0 +1,113 @@
+import {
+  Percent,
+  Cake,
+  Banknote,
+  Receipt,
+  Tag,
+  Ruler,
+  Thermometer,
+  Coins,
+  Image as ImageIcon,
+  Minimize2,
+  FileText,
+  CaseSensitive,
+  QrCode,
+  KeyRound,
+  CalendarDays,
+} from 'lucide-react';
+import percentage from './calculators/percentage-calculator/index.js';
+import age from './calculators/age-calculator/index.js';
+import emi from './calculators/emi-calculator/index.js';
+import gst from './calculators/gst-calculator/index.js';
+import discount from './calculators/discount-calculator/index.js';
+import unit from './converters/unit-converter/index.js';
+import temperature from './converters/temperature-converter/index.js';
+import currency from './converters/currency-converter/index.js';
+import resizer from './image-tools/image-resizer/index.js';
+import compressor, { convertRoutes } from './image-tools/image-compressor/index.js';
+import words from './text-tools/word-counter/index.js';
+import cases from './text-tools/case-converter/index.js';
+import qr from './generators/qr-code-generator/index.js';
+import password from './generators/password-generator/index.js';
+import dateDifference from './date-tools/date-difference/index.js';
+const entries = [
+  percentage,
+  age,
+  emi,
+  gst,
+  discount,
+  unit,
+  temperature,
+  currency,
+  resizer,
+  compressor,
+  words,
+  cases,
+  qr,
+  password,
+  dateDifference,
+];
+const iconMap = {
+  percentage: Percent,
+  age: Cake,
+  emi: Banknote,
+  gst: Receipt,
+  discount: Tag,
+  unit: Ruler,
+  temperature: Thermometer,
+  currency: Coins,
+  resizer: ImageIcon,
+  compressor: Minimize2,
+  words: FileText,
+  cases: CaseSensitive,
+  qr: QrCode,
+  password: KeyRound,
+  dateDifference: CalendarDays,
+};
+export const toolList = entries.map((tool) => ({ ...tool, icon: iconMap[tool.key] }));
+export const toolModeLinks = [
+  ...toolList.flatMap((tool) => {
+    const modeField = tool.fields.find((f) => f.type === 'pills');
+    if (!modeField) return [];
+    return modeField.options.map((opt) => {
+      const modeSlug = opt.slug || tool.slug;
+      return {
+        key: `${tool.slug}:${opt.value}`,
+        slug: modeSlug,
+        parentSlug: tool.slug,
+        mode: opt.value,
+        name: opt.label,
+        parentName: tool.name,
+        category: tool.category,
+        tone: tool.tone,
+        icon: tool.icon,
+        to: `/tools/${modeSlug}`,
+        searchText: `${opt.label} ${modeSlug.replace(/-/g, ' ')} ${tool.name} ${tool.category} ${tool.description}`.toLowerCase(),
+      };
+    });
+  }),
+  ...convertRoutes.map((c) => ({
+    key: `compressor:convert:${c.slug}`,
+    slug: c.slug,
+    parentSlug: 'image-compressor',
+    mode: 'convert',
+    defaultFormat: c.format,
+    seoTitle: `${c.from} to ${c.to} Converter | DailyTools Hub`,
+    seoDescription: `Convert ${c.from} images to ${c.to} online for free in your browser. Fast, private compression and format conversion with instant download.`,
+    name: `${c.from} to ${c.to}`,
+    parentName: 'Image compressor',
+    category: 'Image tools',
+    tone: 'blue',
+    icon: iconMap.compressor,
+    to: `/tools/${c.slug}`,
+    searchText: `${c.from} to ${c.to} ${c.slug.replace(/-/g, ' ')} image converter compress`.toLowerCase(),
+  })),
+];
+export const categories = [
+  { name: 'Calculators', slug: 'calculators', count: 5 },
+  { name: 'Converters', slug: 'converters', count: 3 },
+  { name: 'Image tools', slug: 'image-tools', count: 2 },
+  { name: 'Text tools', slug: 'text-tools', count: 2 },
+  { name: 'Generators', slug: 'generators', count: 2 },
+  { name: 'Date tools', slug: 'date-tools', count: 1 },
+];
