@@ -217,7 +217,7 @@ export const articles = [
       {
         heading: 'Never reuse passwords across websites',
         paragraphs: [
-          'If one forum or shopping site suffers a data breach, attackers test those leaked credentials across every major email and payment service. Generate a unique password for every account—and if you manage team onboarding, our Bulk Password Generator exports clean TXT or CSV lists locally.',
+          'Never reuse passwords across websites: if one minor shopping store suffers a leak, automated credential-stuffing tools immediately test those passwords on Gmail, banking portals, and domain consoles. Keep high-value accounts behind unique 16+ character passwords, authenticator-app two-factor authentication (2FA), and a trusted password manager protected by one strong passphrase. For team onboarding or test environments, our Bulk Password Generator exports clean TXT or CSV lists locally without touching any external server.',
         ],
       },
     ],
@@ -290,7 +290,7 @@ export const articles = [
       {
         heading: 'Understanding live vs bank currency rates',
         paragraphs: [
-          'Mid-market exchange rates represent the baseline rate between world currencies, updated periodically via central bank reference feeds. However, banks, travel cards, and airport kiosks add a small spread or service markup. Use our Standard and Multi-Currency modes for quick reference, or enter your exact bank quote in the Rate Calculator mode.',
+          'In data storage (binary 1,024-step KB/MB/GB vs network Mbps), pressure (bar vs PSI), and fuel economy (km/L vs L/100 km), rounding too early causes cumulative drift across blueprints and bulk invoices. Keep unrounded figures until the final step—for instance, calling 1 inch "2.5 cm" instead of 2.54 cm introduces noticeable error over 100 units—and check US vs UK liquid gallons (3.785 L vs 4.546 L) before scaling kitchen or lab formulas.',
         ],
       },
     ],
@@ -638,9 +638,9 @@ export const articles = [
   },
   {
     slug: 'sqft-to-cent-ground-acre-conversion-guide',
-    title: 'Square Feet, Cent, Ground & Acre Land Conversion Guide (India Real Estate Math)',
+    title: 'Square Feet, Cent, Ground & Acre Land Conversion Guide',
     description:
-      'Learn exact Indian plot conversions: 1 Cent = 435.6 sq ft, 1 Ground = 2,400 sq ft, 1 Acre = 100 Cents, and worked examples for Tamil Nadu & South India property deals.',
+      'Exact Indian plot conversions: 1 Cent = 435.6 sq ft, 1 Ground = 2,400 sq ft, and 1 Acre = 100 Cents for Tamil Nadu & South India property deals.',
     category: 'Conversions & travel',
     readTime: '6 min read',
     updated: '2026-12-20',

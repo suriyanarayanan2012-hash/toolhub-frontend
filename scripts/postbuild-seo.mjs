@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { toolList, toolModeLinks } from '../src/features/tools/toolRegistry.js';
 import { getModeSeoContent } from '../src/features/tools/seo/modeSeoContent.js';
 import { articles } from '../src/features/articles/articles.js';
+import { legalPages } from '../src/features/legal/legalPages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -26,20 +27,52 @@ function escapeHtml(str = '') {
     .replace(/"/g, '&quot;');
 }
 
+function buildConciseGuideTitle(rawTitle = '') {
+  const brand = 'DailyTools Hub';
+  const full = `${rawTitle} | ${brand}`;
+  if (full.length <= 64) return full;
+  const maxHead = 64 - ` | ${brand}`.length;
+  const clipped = rawTitle.slice(0, maxHead).replace(/[\s,:;-]+\S*$/, '').trim();
+  return `${clipped || rawTitle.slice(0, maxHead)} | ${brand}`;
+}
+
 const routeMap = new Map();
 
 // 1. Homepage
 routeMap.set('/', {
   path: '/',
-  title: 'DailyTools Hub — Free online tools for everyday tasks',
+  title: 'DailyTools Hub — Free Online Calculators & Utilities',
   description:
-    'Fast, free tools for calculations, conversions, images, text and more. Private browser-based utilities with no signup required.',
+    'Fast, free browser tools for percentages, loan EMI, GST, land area conversions, image resizing, QR codes, passwords, and daily utilities.',
   keywords:
-    'online tools, free calculators, unit converter, image compressor, qr code generator, dailytools hub',
+    'online tools, free calculators, unit converter, image compressor, qr code generator, emi calculator, dailytools hub',
   h1: 'DailyTools Hub — Free Online Calculators, Converters & Utilities',
   shortIntro:
-    'Fast, free, privacy-friendly browser tools for percentages, loan EMI, GST, image compression, QR codes, passwords, dates, and unit or currency conversions.',
-  relatedModes: toolList.map((t) => ({ label: t.title, to: `/tools/${t.slug}` })),
+    'Fast, free, privacy-friendly browser tools for percentages, loan EMI, GST, exam photo resizing, land conversions, QR codes, passwords, dates, and live currency conversions.',
+  paragraphs: [
+    'DailyTools Hub brings together 15 essential utility suites and over 100 specialized tool modes in one fast, mobile-friendly workspace with zero mandatory signups or cluttered popups.',
+    'Compare financial numbers with our 8-in-1 EMI Calculator, GST & Gold 3% GST calculators, Discount Calculator, and Percentage Calculator. Convert everyday measurements across 20 unit categories including Indian real estate Cent and Ground plots, temperatures, and live cached currency pairs.',
+    'Optimize images directly in your browser using our Target KB Image Compressor and 1-Click TNPSC, SSC, UPSC, Passport, and PAN Card photo & signature presets, or create custom UPI payment QRs, WhatsApp QRs, strong passphrases, and business-day timelines.',
+  ],
+  steps: [
+    'Search for any calculator, converter, or preset from the centered homepage search bar.',
+    'Switch between dedicated modes or open any of our 18 in-depth practical guides.',
+    'Run calculations, conversions, and image exports instantly right inside your browser.',
+  ],
+  faqs: [
+    [
+      'Are all tools on DailyTools Hub free and private?',
+      'Yes. All calculators, converters, QR generators, password tools, and standard image operations run free directly in your browser.',
+    ],
+    [
+      'Do I need to create an account to download resized photos or QR codes?',
+      'No signup is required. Export JPG, PNG, SVG, ZIP, or CSV results immediately.',
+    ],
+  ],
+  relatedModes: [
+    ...toolList.map((t) => ({ label: t.name || t.title, to: `/tools/${t.slug}` })),
+    { label: 'All 18 Guides & Tutorials', to: '/articles' },
+  ],
   priority: '1.0',
   changefreq: 'daily',
   jsonLd: {
@@ -116,10 +149,28 @@ routeMap.set('/articles', {
   description:
     'Explore practical guides covering EMI balance transfers, GST invoicing, 20KB–100KB govt exam photos, forex markups, strong passwords, and everyday calculations.',
   keywords:
-    'dailytools hub guides, emi guide, gst reverse calculation, passport photo kb resize, currency markup tips',
+    'dailytools hub guides, emi guide, gst reverse calculation, passport photo kb resize, currency markup tips, land conversion guide',
   h1: 'Helpful Guides & Tutorials',
   shortIntro:
     'Practical formulas, worked examples, and checklists to get faster, more accurate results from every calculator, converter, and image utility.',
+  paragraphs: [
+    'Browse all step-by-step DailyTools Hub tutorials covering personal finance (loan EMI prepayments, balance transfers, GST & gold 3% billing), competitive exam photo & signature requirements (TNPSC, SSC, UPSC, Passport, PAN Card, DS-160), South Indian land unit conversions (Sq.Ft, Cent, Ground, Acre), UPI & WhatsApp business QRs, and browser-first security.',
+  ],
+  steps: [
+    'Filter guides by topic category or pick any tutorial below.',
+    'Follow the worked formula examples and step-by-step checklists.',
+    'Open the linked interactive tool below each guide to calculate your own numbers.',
+  ],
+  faqs: [
+    [
+      'How long and detailed are DailyTools Hub guides?',
+      'Every guide provides practical formula walkthroughs, real worked examples, and direct links to matching interactive tools.',
+    ],
+    [
+      'Are new tutorials added regularly?',
+      'Yes. We regularly expand guides for high-demand tax, exam, loan, and measurement workflows.',
+    ],
+  ],
   relatedModes: articles.map((a) => ({ label: a.title, to: `/articles/${a.slug}` })),
   breadcrumbs: [
     { name: 'Home', to: '/' },
@@ -140,17 +191,29 @@ routeMap.set('/articles', {
 
 for (const article of articles) {
   const routePath = `/articles/${article.slug}`;
-  const title = `${article.title} | DailyTools Hub`;
-  const description = article.description;
-  const keywords = `${article.title.toLowerCase()}, ${article.category.toLowerCase()}, dailytools hub guide`;
+  const title = buildConciseGuideTitle(article.title);
+  const rawDesc = article.description || '';
+  const description = rawDesc.length > 164 ? `${rawDesc.slice(0, 161).trim()}...` : rawDesc;
+  const slugPhrase = article.slug.replace(/-/g, ' ');
+  const keywords = [
+    ...new Set([
+      article.title.toLowerCase().split(':')[0].trim(),
+      slugPhrase,
+      article.category.toLowerCase(),
+      ...(article.related || []).slice(0, 2).map(([label]) => label.toLowerCase()),
+      'dailytools hub guide',
+    ]),
+  ]
+    .slice(0, 6)
+    .join(', ');
   routeMap.set(routePath, {
     path: routePath,
     title,
     description,
     keywords,
     h1: article.title,
-    shortIntro: article.description,
-    paragraphs: article.sections?.flatMap((s) => s.paragraphs || []) || [article.description],
+    shortIntro: description,
+    paragraphs: article.sections?.flatMap((s) => s.paragraphs || []) || [description],
     steps: [
       `Read the ${article.title} overview and formula breakdown.`,
       'Try the related DailyTools Hub calculator or converter linked below.',
@@ -160,10 +223,15 @@ for (const article of articles) {
         `Are the examples in "${article.title}" free to try?`,
         'Yes. Open any linked tool below the guide to run your own values in your browser.',
       ],
+      [
+        'Do I need an account to follow this guide?',
+        'No. All DailyTools Hub guides and linked calculators work free without registration.',
+      ],
     ],
+    relatedModes: (article.related || []).map(([label, to]) => ({ label, to })),
     breadcrumbs: [
       { name: 'Home', to: '/' },
-      { name: 'Guides', to: '/#guides' },
+      { name: 'Guides', to: '/articles' },
       { name: article.title, to: routePath },
     ],
     priority: '0.7',
@@ -182,68 +250,66 @@ for (const article of articles) {
   });
 }
 
-// 5. Static info / legal pages
-const staticPages = [
-  [
-    '/about',
-    'About DailyTools Hub | DailyTools Hub',
-    'Learn about DailyTools Hub — fast, free, privacy-friendly online calculators, converters, image tools, and text utilities.',
-    'about dailytools hub, free online utilities, browser-based calculators and converters',
-    'About DailyTools Hub',
-    ['Browse tools by category or search bar.', 'Run any calculator or converter directly in your browser.'],
-    [['Are all DailyTools Hub tools free?', 'Yes. Every calculator, converter, and generator works free without registration.']],
+// 5. Static info / legal pages (full pre-rendered paragraphs for AdSense/crawlers)
+const contactExtras = {
+  title: 'Contact DailyTools Hub',
+  seoTitle: 'Contact DailyTools Hub — Support, Feedback & Requests',
+  description:
+    'Send tool suggestions, bug reports, or business questions directly to the DailyTools Hub support team through our contact form.',
+  keywords:
+    'contact dailytools hub, tool feedback, report issue, suggest a tool, website support',
+  sections: [
+    [
+      'Get in touch with DailyTools Hub',
+      'Have a suggestion for a new calculator, unit conversion, or exam photo preset, or spotted an unexpected result on mobile or desktop? Use our online contact form to share quick feedback with our team.',
+    ],
+    [
+      'Optional email & fast responses',
+      'Sharing your email address is completely optional unless you would like a direct reply. Do not include passwords, bank details, or sensitive documents inside support messages. You can also explore our About, Privacy Policy, and Terms of Use pages for full platform details.',
+    ],
   ],
-  [
-    '/contact',
-    'Contact DailyTools Hub',
-    'Send a question or suggestion to the DailyTools Hub team.',
-    'contact dailytools hub, tool feedback, report issue, suggest a tool',
-    'Get in touch',
-    ['Open the Contact page.', 'Enter your message and optional email address.', 'Submit feedback for review.'],
-    [['Do I need to share my email?', 'No. Your email is optional unless you want a reply.']],
-  ],
-  [
-    '/privacy',
-    'Privacy policy | DailyTools Hub',
-    'Learn how DailyTools Hub handles data, analytics, and Google AdSense cookies.',
-    'dailytools hub privacy policy, adsense cookies, browser-based privacy',
-    'Privacy policy',
-    ['Review how browser-based tools process data locally.', 'Contact us if you have privacy questions.'],
-    [['Are my tool inputs uploaded?', 'Standard tools process inputs directly in your browser.']],
-  ],
-  [
-    '/terms',
-    'Terms of use | DailyTools Hub',
-    'Terms for using DailyTools Hub online utilities.',
-    'dailytools hub terms of use, online tools terms, usage agreement',
-    'Terms of use',
-    ['Review usage terms for calculators and converters.', 'Verify critical calculations before financial or legal use.'],
-    [['Is this professional financial advice?', 'No. Results are informational estimates for everyday convenience.']],
-  ],
-  [
-    '/disclaimer',
-    'Disclaimer | DailyTools Hub',
-    'Important disclaimer regarding calculations, conversions, and reference tools.',
-    'dailytools hub disclaimer, calculator accuracy notice, financial conversion estimates',
-    'Disclaimer',
-    ['Review the accuracy notice for reference rates and formulas.', 'Confirm bank or tax values with official providers.'],
-    [['How accurate are reference rates?', 'They use standard formulas and cached market references for everyday estimates.']],
-  ],
+};
+
+const staticConfigs = [
+  ['about', legalPages.about],
+  ['contact', contactExtras],
+  ['privacy', legalPages.privacy],
+  ['terms', legalPages.terms],
+  ['disclaimer', legalPages.disclaimer],
 ];
-for (const [routePath, title, description, keywords, h1, steps, faqs] of staticPages) {
+
+for (const [slug, page] of staticConfigs) {
+  const routePath = `/${slug}`;
   routeMap.set(routePath, {
     path: routePath,
-    title,
-    description,
-    keywords,
-    h1,
-    shortIntro: description,
-    paragraphs: [description],
-    steps,
-    faqs,
+    title: page.seoTitle || `${page.title} | DailyTools Hub`,
+    description: page.description,
+    keywords: page.keywords,
+    h1: page.title,
+    shortIntro: page.description,
+    paragraphs: page.sections.flatMap(([h, body]) => [`${h}: ${body}`]),
+    steps: [
+      `Review all ${page.title.toLowerCase()} details clearly outlined on this page.`,
+      'Navigate back to any DailyTools Hub calculator, converter, or guide using the links below.',
+    ],
+    faqs: [
+      [
+        `Where can I ask questions about ${page.title}?`,
+        'Use our Contact DailyTools Hub page anytime to send feedback or policy questions.',
+      ],
+      [
+        'Does DailyTools Hub keep core utilities free for visitors?',
+        'Yes. Every calculator, converter, generator, and guide remains free with zero required accounts.',
+      ],
+    ],
+    relatedModes: [
+      { label: 'Browse All Tools', to: '/' },
+      { label: 'Helpful Guides & Tutorials', to: '/articles' },
+      { label: 'Contact Us', to: '/contact' },
+    ],
     breadcrumbs: [
       { name: 'Home', to: '/' },
-      { name: h1, to: routePath },
+      { name: page.title, to: routePath },
     ],
     priority: '0.4',
     changefreq: 'yearly',

@@ -33,9 +33,9 @@ export default function ContactPage() {
   return (
     <>
       <Seo
-        title="Contact DailyTools Hub"
-        description="Send a question or suggestion to the DailyTools Hub team."
-        keywords="contact dailytools hub, tool feedback, report issue, suggest a tool"
+        title="Contact DailyTools Hub — Support, Feedback & Requests"
+        description="Send tool suggestions, bug reports, or business questions directly to the DailyTools Hub support team through our contact form."
+        keywords="contact dailytools hub, tool feedback, report issue, suggest a tool, website support"
         path="/contact"
       />
       <div className="mx-auto w-full max-w-[1160px] px-3 py-7 sm:px-4 sm:py-10">

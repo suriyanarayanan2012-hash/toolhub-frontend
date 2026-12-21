@@ -58,6 +58,8 @@ const EXAM_SEO_DETAILS = {
     ],
   },
   '20kb-signature-resizer': {
+    keywords:
+      '20kb signature resizer, tnpsc signature 10kb to 20kb, ssc signature resizer, ibps signature photo converter, jpg signature size reducer',
     summary:
       'Cleans handwritten signature snapshots on white paper and locks JPG file size between 10 KB and 20 KB at 280 × 120 px.',
     faqs: [
@@ -159,7 +161,7 @@ const EXAM_SEO_DETAILS = {
   },
   'sqft-to-ground-converter': {
     keywords:
-      'sqft to ground converter, 1 ground in sq ft tamil nadu, 2400 sq ft ground calculator, chennai plot ground converter',
+      'sqft to ground converter, square feet to ground, 1 ground in sq ft tamil nadu, 2400 sq ft ground calculator, chennai plot ground converter',
     summary:
       'Converts Square Feet (sq ft) to Grounds cleanly using the Tamil Nadu standard (1 Ground = 2,400 sq ft).',
     faqs: [
@@ -191,7 +193,7 @@ const EXAM_SEO_DETAILS = {
   },
   'whatsapp-qr-code-generator': {
     keywords:
-      'whatsapp qr code generator, wa.me chat qr code maker, business whatsapp qr with message',
+      'whatsapp qr code generator, whatsapp chat qr code, wa.me qr maker, business whatsapp qr with message',
     summary:
       'Generates click-to-chat WhatsApp QR codes (wa.me link) with optional pre-filled greeting text for shops, menus, posters, and business cards.',
     faqs: [
@@ -263,7 +265,7 @@ const EXAM_SEO_DETAILS = {
   },
   'gold-gst-calculator': {
     keywords:
-      'gold 3 percent gst calculator, jewellery making charges gst, gold cgst sgst calculator, 22k gold bill calculator',
+      'gold 3% gst calculator, gold 3 percent gst calculator, jewellery making charges gst, gold cgst sgst calculator, 22k gold bill calculator',
     summary:
       'Computes exact 3% Gold & Jewellery GST (1.5% CGST + 1.5% SGST) on bullion, gold ornaments, silver, and making charges.',
     faqs: [
@@ -279,7 +281,7 @@ const EXAM_SEO_DETAILS = {
   },
   'govt-exam-age-calculator': {
     keywords:
-      'govt exam age limit calculator, tnpsc upsc ssc age cutoff calculator, exact age on cutoff date',
+      'govt exam age limit calculator, tnpsc upsc ssc age cutoff calculator, exact age on cutoff date, competitive exam age checker',
     summary:
       'Checks your exact completed age in years, months, and days on any TNPSC, UPSC, SSC, or bank exam cutoff date.',
     faqs: [
@@ -354,17 +356,34 @@ function formatModeHeading(label = '', parentName = '', slug = '') {
   }
   const parentLower = parentName.toLowerCase();
   if (parentLower.includes('unit converter')) return `${cleanLabel} Converter`;
-  if (parentLower.includes('currency converter')) return `${cleanLabel} Currency Converter`;
-  if (parentLower.includes('temperature converter')) return `${cleanLabel} Temperature Converter`;
-  if (parentLower.includes('case converter')) return `${cleanLabel} Converter`;
+  if (parentLower.includes('currency converter')) {
+    return lower === 'multi-currency' ? 'Multi-Currency Converter' : `${cleanLabel} Currency Converter`;
+  }
+  if (parentLower.includes('temperature converter')) {
+    if (lower === 'difference') return 'Temperature Difference Converter';
+    if (lower.includes('temp')) return `${cleanLabel} Converter`;
+    return `${cleanLabel} Temperature Converter`;
+  }
+  if (parentLower.includes('case converter')) return `${cleanLabel} Case Converter`;
   if (parentLower.includes('word counter')) return `${cleanLabel} Tool`;
   if (parentLower.includes('date difference')) return `${cleanLabel} Calculator`;
-  if (parentLower.includes('qr code')) return `${cleanLabel} Generator`;
+  if (parentLower.includes('qr code')) return `${cleanLabel} QR Code Generator`;
   if (parentLower.includes('password')) return `${cleanLabel} Generator`;
-  if (parentLower.includes('image resizer')) return `${cleanLabel} Image Resizer`;
+  if (parentLower.includes('image resizer')) {
+    return lower.includes('passport') ? `${cleanLabel} Photo Resizer` : `${cleanLabel} Image Resizer`;
+  }
   if (parentLower.includes('image compressor')) return `${cleanLabel} Tool`;
   if (parentLower.includes('calculator')) return `${cleanLabel} Calculator`;
   return cleanLabel || slug.replace(/-/g, ' ');
+}
+
+function buildConciseSeoTitle(heading = '') {
+  const brand = 'DailyTools Hub';
+  const longCandidate = `${heading} — Free Online Tool | ${brand}`;
+  if (longCandidate.length <= 65) return longCandidate;
+  const mediumCandidate = `${heading} | ${brand}`;
+  if (mediumCandidate.length <= 65) return mediumCandidate;
+  return heading.length <= 65 ? heading : `${heading.slice(0, 62).trim()}...`;
 }
 
 function getVisibleFieldLabels(tool, modeField, modeValue) {
@@ -418,40 +437,53 @@ export function getModeSeoContent({
         isSubMode ? tool.name.toLowerCase() : null,
         tool.category.toLowerCase(),
         ...fieldLabels.slice(0, 2).map((l) => `${l.toLowerCase()} ${primaryKeyword}`),
+        `${primaryKeyword} dailytools hub`,
       ].filter(Boolean),
     ),
-  ];
+  ].slice(0, 7);
+
   const examDetail = EXAM_SEO_DETAILS[resolvedSlug];
   const keywords = examDetail?.keywords
     ? examDetail.keywords
     : [primaryKeyword, ...secondaryKeywords].join(', ');
 
-  const seoTitle =
-    modeSeoTitle ||
-    (isSubMode
-      ? `${heading} — Free Online Tool | DailyTools Hub`
-      : `${tool.name} — Free Online Tool | DailyTools Hub`);
+  const seoTitle = modeSeoTitle
+    ? modeSeoTitle.length <= 65
+      ? modeSeoTitle
+      : buildConciseSeoTitle(modeSeoTitle.replace(/\s*\|\s*DailyTools Hub$/i, ''))
+    : buildConciseSeoTitle(heading);
 
-  const seoDescription =
+  const rawDescription =
     modeSeoDescription ||
     (isSubMode
       ? `${heading}: ${modeHint || tool.description} Free, fast, and private in your browser with instant results.`
-      : tool.seo || tool.description);
+      : `${tool.seo || tool.description} Works instantly in your browser with zero signup.`);
+  const seoDescription =
+    rawDescription.length > 164 ? `${rawDescription.slice(0, 161).trim()}...` : rawDescription;
 
   const shortIntro = examDetail
     ? examDetail.summary
     : isSubMode
       ? `${heading} lets you ${modeHint ? modeHint.charAt(0).toLowerCase() + modeHint.slice(1) : tool.description.toLowerCase()} instantly in your browser.`
-      : tool.description;
+      : `${tool.description} Runs fast, free, and privately right in your browser.`;
 
   const aboutHeading = `About the ${primaryKeyword}`;
+
+  const modeLabels = (modeField?.options || []).map((o) => o.label).filter(Boolean);
+  const modeSummaryText =
+    modeLabels.length > 1
+      ? `Supported modes in ${tool.name} include ${modeLabels.slice(0, 8).join(', ')}${modeLabels.length > 8 ? ', and additional specialized presets' : ''}, letting you switch formats with one tap.`
+      : '';
 
   const aboutParagraphs = isSubMode
     ? [
         `${heading} is a dedicated online utility inside DailyTools Hub’s ${tool.name}. ${examDetail ? `${examDetail.summary} ` : modeHint ? `${modeHint}. ` : ''}${fieldLabels.length ? `Simply use ${fieldLabels.slice(0, 3).join(', ')} to generate exact results immediately.` : ''}`,
-        `Every calculation on /tools/${resolvedSlug} runs cleanly without signup or downloads, making ${heading} fast and private on mobile and desktop.`,
+        `${modeSummaryText ? `${modeSummaryText} ` : ''}Every calculation on /tools/${resolvedSlug} runs cleanly on your device without mandatory registration or intrusive popups, making ${heading} reliable across mobile phones, tablets, and desktops.`,
       ]
-    : [tool.longDescription || tool.description];
+    : [
+        `${tool.longDescription || tool.description} Designed for everyday speed and clarity, ${tool.name} eliminates manual formula errors whether you are checking figures at work, studying for exams, or managing personal budgets.`,
+        `${modeSummaryText || `With clean inputs (${fieldLabels.slice(0, 4).join(', ') || 'instant controls'}), responsive mobile layout, and transparent output breakdowns, ${tool.name} saves time on every visit.`} Built for privacy, standard operations process locally inside your browser without storing personal entries.`,
+      ];
 
   const steps = isSubMode
     ? [

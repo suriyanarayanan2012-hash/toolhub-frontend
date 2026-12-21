@@ -79,7 +79,7 @@ export const agePresetRoutes = [
     mode: 'age_on',
     name: 'Govt Exam Age Limit Calculator (TNPSC / UPSC / SSC)',
     defaultValues: { at: '2026-07-01' },
-    seoTitle: 'Govt Exam Age Calculator (TNPSC, UPSC, SSC Age Cutoff Check) | DailyTools Hub',
+    seoTitle: 'Govt Exam Age Calculator (TNPSC / UPSC / SSC) | DailyTools Hub',
     seoDescription:
       'Calculate your exact age in years, months, and days on any TNPSC, UPSC, SSC, or IBPS exam notification cutoff date.',
   },

@@ -91,7 +91,7 @@ export const emiPresetRoutes = [
     mode: 'emi',
     name: 'Home Loan EMI Calculator',
     defaultValues: { principal: '4000000', rate: '8.7', years: '20' },
-    seoTitle: 'Home Loan EMI Calculator (Monthly Installment & Interest) | DailyTools Hub',
+    seoTitle: 'Home Loan EMI Calculator | DailyTools Hub',
     seoDescription:
       'Calculate monthly Home Loan EMI, total interest payable, and principal breakdown cleanly in your browser.',
   },
@@ -100,7 +100,7 @@ export const emiPresetRoutes = [
     mode: 'emi',
     name: 'Car Loan EMI Calculator',
     defaultValues: { principal: '1000000', rate: '9.2', years: '5' },
-    seoTitle: 'Car Loan EMI Calculator (Auto Loan Monthly EMI) | DailyTools Hub',
+    seoTitle: 'Car Loan EMI Calculator | DailyTools Hub',
     seoDescription:
       'Estimate monthly Car Loan EMI, total interest cost, and full auto loan repayment schedule instantly.',
   },
@@ -109,7 +109,7 @@ export const emiPresetRoutes = [
     mode: 'emi',
     name: 'Personal Loan EMI Calculator',
     defaultValues: { principal: '500000', rate: '12', years: '3' },
-    seoTitle: 'Personal Loan EMI Calculator (Quick EMI & Interest Check) | DailyTools Hub',
+    seoTitle: 'Personal Loan EMI Calculator | DailyTools Hub',
     seoDescription:
       'Calculate Personal Loan monthly EMI and total interest cost across any tenure and bank interest rate.',
   },
@@ -118,7 +118,7 @@ export const emiPresetRoutes = [
     mode: 'emi',
     name: 'Education Loan EMI Calculator',
     defaultValues: { principal: '1000000', rate: '10', years: '7' },
-    seoTitle: 'Education Loan EMI Calculator (Student Loan Repayment) | DailyTools Hub',
+    seoTitle: 'Education Loan EMI Calculator | DailyTools Hub',
     seoDescription:
       'Estimate monthly Education Loan EMI and total interest cost for higher studies in India or abroad.',
   },

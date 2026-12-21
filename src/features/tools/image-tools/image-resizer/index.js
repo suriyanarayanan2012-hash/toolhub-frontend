@@ -95,7 +95,7 @@ export const examPresetRoutes = [
     slug: 'tnpsc-photo-signature-resizer',
     preset: 'tnpsc_photo',
     name: 'TNPSC Photo & Signature Resizer (275×355 px · 20–50 KB)',
-    seoTitle: 'TNPSC Photo & Signature Resizer (20–50 KB Photo, 10–20 KB Sign JPG) | DailyTools Hub',
+    seoTitle: 'TNPSC Photo & Signature Resizer (20–50 KB) | DailyTools Hub',
     seoDescription:
       'Resize TNPSC Group 1, 2, 4 & OTR photos to 275×355 px (20–50 KB JPG) and handwritten signatures to 10–20 KB JPG free in your browser.',
   },
@@ -103,7 +103,7 @@ export const examPresetRoutes = [
     slug: 'ssc-photo-resizer',
     preset: 'tnpsc_photo',
     name: 'SSC CGL / CHSL Photo & Signature Resizer (20–50 KB JPG)',
-    seoTitle: 'SSC Photo & Signature Resizer (20–50 KB JPG, Exact Pixels) | DailyTools Hub',
+    seoTitle: 'SSC Photo & Signature Resizer (20–50 KB) | DailyTools Hub',
     seoDescription:
       'Convert and resize SSC CGL, CHSL, MTS, and GD photos to 20–50 KB JPG and signatures to 10–20 KB JPG locally with zero server uploads.',
   },
@@ -111,7 +111,7 @@ export const examPresetRoutes = [
     slug: 'upsc-photo-resizer',
     preset: 'upsc_photo',
     name: 'UPSC Photo & Signature Resizer (400×400 px · 20–100 KB JPG)',
-    seoTitle: 'UPSC Photo & Signature Resizer (350–1000 px, 20–300 KB JPG) | DailyTools Hub',
+    seoTitle: 'UPSC Photo & Signature Resizer (20–100 KB) | DailyTools Hub',
     seoDescription:
       'Format UPSC Civil Services, NDA, and CDS application photos cleanly to 400×400 px JPG inside 20–100 KB with crisp browser processing.',
   },
@@ -119,7 +119,7 @@ export const examPresetRoutes = [
     slug: 'passport-photo-resizer',
     preset: 'india_passport',
     name: 'Passport Photo Resizer (35×45 mm · 20–50 KB)',
-    seoTitle: 'Passport Photo Resizer (35×45 mm, Under 50 KB JPG) | DailyTools Hub',
+    seoTitle: 'Passport Photo Resizer (35×45 mm, 20–50 KB) | DailyTools Hub',
     seoDescription:
       'Resize and compress your photo to exact 35×45 mm (413×531 px) and 20–50 KB JPG size for India Passport & visa portals free in your browser.',
   },
@@ -127,7 +127,7 @@ export const examPresetRoutes = [
     slug: '20kb-signature-resizer',
     preset: 'tnpsc_sign',
     name: '20KB Exam Signature Resizer (TNPSC / SSC / IBPS)',
-    seoTitle: '10KB–20KB Exam Signature Resizer (TNPSC, SSC, IBPS) | DailyTools Hub',
+    seoTitle: '20KB Exam Signature Resizer (10–20 KB JPG) | DailyTools Hub',
     seoDescription:
       'Convert and clean handwritten signature photos to exact 280×120 px and 10–20 KB JPG format for TNPSC, SSC, UPSC, and bank exam forms.',
   },
@@ -135,7 +135,7 @@ export const examPresetRoutes = [
     slug: 'pan-card-photo-resizer',
     preset: 'pan_photo',
     name: 'PAN Card Photo Resizer (213×213 px · 15–30 KB)',
-    seoTitle: 'PAN Card Photo Resizer (213×213 px, Under 30 KB JPG) | DailyTools Hub',
+    seoTitle: 'PAN Card Photo Resizer (213×213 px JPG) | DailyTools Hub',
     seoDescription:
       'Resize your portrait photo to exact 213×213 px and 15–30 KB JPG format for NSDL / UTIITSL PAN card online applications.',
   },
@@ -143,7 +143,7 @@ export const examPresetRoutes = [
     slug: 'us-visa-photo-resizer',
     preset: 'us_visa',
     name: 'US Visa DS-160 Photo Resizer (600×600 px · Under 240 KB)',
-    seoTitle: 'US Visa DS-160 Photo Resizer (600×600 px, Under 240 KB JPG) | DailyTools Hub',
+    seoTitle: 'US Visa DS-160 Photo Resizer (600×600 px) | DailyTools Hub',
     seoDescription:
       'Resize square US visa and DS-160 photos to exact 600×600 px JPG under 240 KB privately in your browser.',
   },

@@ -59,7 +59,7 @@ export const gstPresetRoutes = [
     mode: 'add_gst',
     name: 'Gold & Jewellery 3% GST Calculator',
     defaultValues: { rate: '3' },
-    seoTitle: 'Gold & Jewellery 3% GST Calculator (CGST + SGST Split) | DailyTools Hub',
+    seoTitle: 'Gold & Jewellery 3% GST Calculator | DailyTools Hub',
     seoDescription:
       'Calculate 3% GST (1.5% CGST + 1.5% SGST) on gold ornaments, silver, and jewellery bills accurately in your browser.',
   },
@@ -68,7 +68,7 @@ export const gstPresetRoutes = [
     mode: 'add_gst',
     name: '18% GST Calculator (Add & Reverse)',
     defaultValues: { rate: '18' },
-    seoTitle: '18% GST Calculator (Add GST, Reverse GST, CGST + SGST) | DailyTools Hub',
+    seoTitle: '18% GST Calculator (Add & Reverse GST) | DailyTools Hub',
     seoDescription:
       'Calculate 18% GST totals with instant 9% CGST + 9% SGST breakdown for services, electronics, and invoices.',
   },

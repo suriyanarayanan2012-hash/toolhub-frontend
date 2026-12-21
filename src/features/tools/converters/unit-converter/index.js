@@ -300,7 +300,7 @@ export const landUnitRoutes = [
     mode: 'area',
     name: 'Square Feet to Cent Converter',
     defaultValues: { from: 'square feet', to: 'cent' },
-    seoTitle: 'Square Feet to Cent Converter (Sq Ft to Cent Calculator) | DailyTools Hub',
+    seoTitle: 'Sqft to Cent Converter (1 Cent = 435.6 Sq Ft) | DailyTools Hub',
     seoDescription:
       'Convert Square Feet (sq ft) to Cent accurately (1 Cent = 435.6 sq ft) for land and plot area calculations.',
   },
@@ -309,7 +309,7 @@ export const landUnitRoutes = [
     mode: 'area',
     name: 'Cent to Square Feet Converter',
     defaultValues: { from: 'cent', to: 'square feet' },
-    seoTitle: 'Cent to Square Feet Converter (1 Cent = 435.6 Sq Ft) | DailyTools Hub',
+    seoTitle: 'Cent to Sqft Converter (1 Cent = 435.6 Sq Ft) | DailyTools Hub',
     seoDescription:
       'Convert land measurements from Cent to Square Feet (sq ft) instantly in your browser.',
   },
@@ -327,9 +327,9 @@ export const landUnitRoutes = [
     mode: 'area',
     name: 'Square Feet to Ground Converter',
     defaultValues: { from: 'square feet', to: 'ground' },
-    seoTitle: 'Square Feet to Ground Converter (1 Ground = 2,400 Sq Ft) | DailyTools Hub',
+    seoTitle: 'Sqft to Ground Converter (2,400 Sq Ft) | DailyTools Hub',
     seoDescription:
-      'Convert Square Feet to Ground (Tamil Nadu standard: 1 Ground = 2,400 sq ft) instantly.',
+      'Convert Square Feet to Ground (Tamil Nadu standard: 1 Ground = 2,400 sq ft) cleanly in your browser.',
   },
 ];
 
