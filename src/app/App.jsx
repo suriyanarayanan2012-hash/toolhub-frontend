@@ -46,17 +46,18 @@ export default function App() {
   }, [gscToken]);
 
   useEffect(() => {
-    if (!seo) return;
+    const isStagingVercel =
+      typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
     let robots = document.querySelector('meta[name="robots"]');
-    if (seo.robotsAllowIndexing === false) {
+    if (isStagingVercel || seo?.robotsAllowIndexing === false) {
       if (!robots) {
         robots = document.createElement('meta');
         robots.name = 'robots';
         document.head.appendChild(robots);
       }
-      robots.content = 'noindex, nofollow';
-    } else if (robots && robots.content === 'noindex, nofollow') {
-      robots.content = 'index, follow';
+      robots.content = 'noindex, nofollow, noarchive';
+    } else if (seo && robots && robots.content.startsWith('noindex')) {
+      robots.content = 'index, follow, max-image-preview:large, max-snippet:-1';
     }
   }, [seo]);
 
